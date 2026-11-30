@@ -1,83 +1,79 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <title>Filed-Success </title>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
+{{-- ============================================================
+     RTI Request Filed: Success  (DBIM / GIGW 3.0, WCAG 2.1 AA)
+     Same layout as Applicant Login: note box on the left, card on the right.
+     Styles: section 50 (frame) + 65 (note, help, card, buttons) + 90 (two columns)
+             + 108 (details list, link-button fix) in public/css/dbim.css
+     No inline styles, no scripts.
+     ============================================================ --}}
+@extends('layouts.app')
 
-</head>
-<style>
-    .img-fluid {
-    max-width: 100%;
-    height: auto;
-}
+@section('title', 'RTI Request Filed Successfully | RTI Online, Department of Information & Publicity')
 
-.container.mt-5
-        {
-            /* border: 2px solid black; */
-            /* border-top: none; */
-            border-bottom: none;
-            margin-top: 0 !important;
-        }
+@section('content')
 
-</style>
-<body>
-    @include('UsersView.header')
-    <div>
-        <!-- Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less. - Marie Curie -->
+<div class="dbim-sd">
+    <section class="dbim-sd-section" aria-labelledby="successHeading">
+        <div class="dbim-sd-wrap">
+            <div class="dbim-lp">
 
-        <div class="container mt-5" >
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-12">
-                    <div class="card" style="margin: 20px">
-                            <div class="container-sm bg-green" style="margin: 1%">
-                                <h2><span> Success </span> </h2>
-                                <span style="color: green">RTI Request Filed Successfully</span>
-                            </div>
-                            {{-- <p>{{ $submissionId }}</p>
-                            <p>{{ $departmentInfo }}</p> --}}
-                        <span style="margin-left: 2%">Please note down the details of Registration</span>
-                        <div class="card-body">
-                            <table class="table table-bordered">
-                                <tr>
-                                    <th style="color: rgb(63, 138, 209)">Registration Number</th>
-                                    <td><b> {{ $submissionId->reg_no }}</b></td>
-                                </tr>
-                                <tr>
-                                    <th style="color: rgb(63, 138, 209)">Name</th>
-                                    <td><b> {{ $submissionId->name }} </b></td>
-                                </tr>
-                                <tr>
-                                    <th style="color:  rgb(63, 138, 209)">Request Filed with</th>
-                                    <td><b> {{ $departmentInfo->department }} </b></td>
-                                </tr>
-
-                                <tr class="justify-content-center">
-                                    <th colspan="2" style="text-align: center"><span>Contact Details</span></th>
-                                </tr>
-                                <tr>
-                                    <th style="color:rgb(63, 138, 209)">Mobile Number</th>
-                                    <td><b>{{ $submissionId->mobile_no }}</b></td>
-                                </tr>
-                                <tr>
-                                    <th style="color: rgb(63, 138, 209)">Email Id</th>
-                                    <td><b>{{ $submissionId->email_id }}</b></td>
-                                </tr>
-                            </table>
-                            <div class="col-md-9" style="padding-bottom: 2%">
-                                <a class="btn  btn-primary" id='treeviewtitle' href="{{url()->previous() }}" style="margin: auto;
-                                color: white;
-                                background-color: #125892;
-                                border: 16%;">File New Request</a>
-                                &nbsp;&nbsp;
-                                <a class="btn  btn-primary" style="margin: auto; color: white; background-color: #125892; border: 16%;" href="/">Home</a>
-                            </div>
+                {{-- Left: note and help --}}
+                <aside class="dbim-lp-side" aria-label="About your registration">
+                    <div class="dbim-fa-note">
+                        <svg class="dbim-fa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <div class="dbim-fa-note__body">
+                            <p><strong>Note:</strong></p>
+                            <ul>
+                                <li>Please note down the <strong>Registration Number</strong>.</li>
+                                <li>You will need it to check <strong>Application Status</strong> or to submit a <strong>First Appeal</strong>.</li>
+                            </ul>
                         </div>
                     </div>
+                </aside>
+
+                {{-- Right: details card. The only <h1> of the page. --}}
+                <div class="dbim-fa-card">
+                    <h1 id="successHeading" class="dbim-fa-title">Success</h1>
+
+                    <div class="alert alert-success" role="status">
+                        <p class="alert-heading">RTI Request Filed Successfully</p>
+                        <p class="mb-0">Please note down the details of Registration.</p>
+                    </div>
+
+                    <dl class="dbim-su-dl">
+                        <div class="dbim-su-row">
+                            <dt>Registration Number</dt>
+                            <dd>{{ $submissionId->reg_no }}</dd>
+                        </div>
+                        <div class="dbim-su-row">
+                            <dt>Name</dt>
+                            <dd>{{ $submissionId->name }}</dd>
+                        </div>
+                        <div class="dbim-su-row">
+                            <dt>Request Filed with</dt>
+                            <dd>{{ $departmentInfo->department }}</dd>
+                        </div>
+                    </dl>
+
+                    <h2 class="dbim-fa-card__title dbim-su-subtitle">Contact Details</h2>
+                    <dl class="dbim-su-dl">
+                        <div class="dbim-su-row">
+                            <dt>Mobile Number</dt>
+                            <dd>{{ $submissionId->mobile_no }}</dd>
+                        </div>
+                        <div class="dbim-su-row">
+                            <dt>Email Id</dt>
+                            <dd>{{ $submissionId->email_id }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="dbim-fa-actions">
+                        <a class="dbim-fa-btn dbim-fa-btn--outline" href="/">Home</a>
+                        <a class="dbim-fa-btn" href="{{ url()->previous() }}">File New Request</a>
+                    </div>
                 </div>
+
             </div>
         </div>
-    </div>
-    @include('UsersView.footer')
-</body>
+    </section>
+</div>
+@endsection

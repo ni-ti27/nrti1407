@@ -9098,3 +9098,507 @@ html {
     display: none;
   }
 }
+/* ============================================================
+   106. ERROR SUMMARY + FIELD ERRORS  (DBIM / GIGW 3.0)
+   Appended last. Same family as the note / help boxes (12px radius,
+   6px status bar). Palette variables only: no mixed colours.
+   Colour is never the only cue: icon + heading text + aria-invalid.
+
+   Contrast, light theme:
+     #150202 on #EBEAEA 17.2:1 (heading, text)
+     #162F6A on #EBEAEA 10.7:1 (links)
+     #DC3545 on #FFFFFF 4.5:1 (field error text, bold 600)
+   Contrast, high-contrast theme:
+     #FFFF00 on #23232A 14.5:1 | #FFFF00 on #0B0C0E 18.2:1
+   ============================================================ */
+
+/* ---- Summary box ---- */
+.alert.alert-danger {
+  position: relative;
+  padding: 1.25rem 1.5rem 1.25rem 3.75rem; /* room for the icon */
+  background-color: var(--dbim-linen); /* #EBEAEA */
+  border: 1px solid var(--dbim-grey-01); /* #C6C6C6 */
+  border-left: 6px solid var(--dbim-error); /* Coral Red bar */
+  border-radius: 12px;
+  color: var(--dbim-deep-earthy-brown);
+}
+
+/* Icon (decorative): red circle with "!" */
+.alert.alert-danger::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--dbim-error);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M11 6h2v8h-2zm0 10h2v2h-2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+
+/* Heading line ("Please correct the following:") */
+.alert.alert-danger > strong:first-child,
+.alert.alert-danger > p:first-child,
+.alert.alert-danger .alert-heading {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--dbim-deep-earthy-brown);
+  font-size: var(--dbim-fs-h3); /* 20px desktop, 16px mobile */
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Error list */
+.alert.alert-danger ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.alert.alert-danger li {
+  padding: 0.125rem 0;
+  line-height: 1.5;
+}
+.alert.alert-danger li::marker {
+  color: var(--dbim-error);
+}
+
+/* Links: navy + underline (not colour alone), jump to the field */
+.alert.alert-danger a {
+  color: var(--dbim-key);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.alert.alert-danger a:hover {
+  text-decoration-thickness: 2px;
+}
+.alert.alert-danger a:focus-visible {
+  outline: 3px solid var(--dbim-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---- Field-level error: icon + bold text under the input ---- */
+.invalid-feedback {
+  display: none; /* hidden by default, like Bootstrap */
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+  color: var(--dbim-error);
+  font-size: var(--dbim-fs-p2);
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* shown only when its field is invalid (also inside an input-group) */
+.is-invalid ~ .invalid-feedback,
+.input-group:has(.is-invalid) ~ .invalid-feedback {
+  display: flex;
+}
+/* never show an icon for an empty message */
+.invalid-feedback:empty {
+  display: none;
+}
+/* keep Bootstrap's behaviour: hidden until the field is invalid */
+.form-control:not(.is-invalid) ~ .invalid-feedback,
+.form-select:not(.is-invalid) ~ .invalid-feedback {
+  display: none;
+}
+.invalid-feedback::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  background-color: var(--dbim-error);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm0-4h-2V7h2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm0-4h-2V7h2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Invalid input: thicker Coral Red border, background stays white */
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-width: 2px;
+  border-color: var(--dbim-error);
+}
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+  outline: 2px solid var(--dbim-error);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 575.98px) {
+  .alert.alert-danger {
+    padding: 1rem 1rem 1rem 3.25rem;
+  }
+  .alert.alert-danger::before {
+    top: 1rem;
+    left: 0.875rem;
+  }
+}
+
+/* ---- High-contrast theme (yellow on near-black) ---- */
+[data-theme="dark"] .alert.alert-danger {
+  background-color: var(--dbim-linen); /* #23232A */
+  border-color: var(--dbim-key);
+  border-left-color: var(--dbim-key);
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .alert.alert-danger::before {
+  background-color: var(--dbim-key);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M11 6h2v8h-2zm0 10h2v2h-2z'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .alert.alert-danger > strong:first-child,
+[data-theme="dark"] .alert.alert-danger > p:first-child,
+[data-theme="dark"] .alert.alert-danger .alert-heading,
+[data-theme="dark"] .alert.alert-danger a,
+[data-theme="dark"] .alert.alert-danger li::marker {
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .alert.alert-danger a:focus-visible {
+  outline-color: var(--dbim-key);
+}
+[data-theme="dark"] .invalid-feedback {
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .invalid-feedback::before {
+  background-color: var(--dbim-key);
+}
+[data-theme="dark"] .form-control.is-invalid,
+[data-theme="dark"] .form-select.is-invalid {
+  border-color: var(--dbim-error); /* red border still marks the field */
+}
+
+/* ---- Windows forced colours ---- */
+@media (forced-colors: active) {
+  .alert.alert-danger {
+    border: 2px solid CanvasText;
+  }
+  .alert.alert-danger::before,
+  .invalid-feedback::before {
+    forced-color-adjust: none;
+  }
+  .alert.alert-danger a:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* ---- Print ---- */
+@media print {
+  .alert.alert-danger {
+    background: none;
+    border: 1px solid #000;
+  }
+  .alert.alert-danger::before {
+    display: none;
+  }
+}
+/* ============================================================
+   107. ONE CARD WIDTH FOR EVERY PAGE
+   APPEND AT THE VERY END of public/css/dbim.css.
+   Every page card is centred with the same maximum width. Below that
+   width the card fills the space, so nothing scrolls sideways at 320px
+   or 400% zoom (WCAG 1.4.10 Reflow). Width only: padding, colours and
+   spacing inside the cards are not touched.
+   To change the width everywhere, edit --dbim-card-w.
+   ============================================================ */
+:root {
+  --dbim-card-w: 72rem; /* 1152px */
+}
+
+.dbim-sd .dbim-sd-card,
+.dbim-sd-card:has(.dbim-nr-strip),
+.dbim-ab-card,
+.dbim-rl-card,
+.dbim-sm-card,
+.dbim-pl-card,
+.dbim-fq-card,
+.dbim-rq-card,
+.dbim-lo-card,
+.dbim-lp {
+  width: 100%;
+  max-width: var(--dbim-card-w);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Payment / Application pages: their wider wrapper must not widen the card */
+.dbim-pv .dbim-sd-wrap,
+.dbim-pv .dbim-pb-wrap {
+  max-width: none;
+}
+
+/* Banner title lines up with the card's left edge */
+.dbim-pb-wrap {
+  max-width: var(--dbim-card-w);
+}
+/* ============================================================
+   108. FILED-SUCCESS PAGE: DETAILS LIST + LINK BUTTONS
+   APPEND AT THE VERY END of public/css/dbim.css (after section 107).
+   Uses sections 65 (note, card, buttons) and 90 (two columns) for the frame.
+   Existing variables only. No gradients, no shadows.
+
+   Contrast, light theme:
+     #162F6A on #FFFFFF 12.7:1 (labels) | #150202 on #FFFFFF 20:1 (values)
+     #FFFFFF on #162F6A 12.8:1 (primary button) | #162F6A on #D2DFFF 9.6:1 (outline hover)
+   Contrast, high-contrast theme:
+     #FFFF00 on #0B0C0E 18.2:1 | #000000 on #FFFF00 19.6:1
+   ============================================================ */
+
+/* ---- Details list: label | value, thin line between rows ---- */
+.dbim-su-dl {
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--dbim-linen);
+}
+.dbim-su-row {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--dbim-linen);
+}
+.dbim-su-row dt {
+  color: var(--dbim-key);
+  font-weight: 600;
+}
+.dbim-su-row dd {
+  margin: 0;
+  color: var(--dbim-deep-earthy-brown);
+  font-weight: 700;
+  overflow-wrap: anywhere; /* long emails never push the layout sideways */
+}
+.dbim-su-subtitle {
+  margin-bottom: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (max-width: 575.98px) {
+  .dbim-su-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- .dbim-fa-btn used on <a>: keep the button colours on hover ---- */
+a.dbim-fa-btn,
+a.dbim-fa-btn:hover,
+a.dbim-fa-btn:focus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+}
+a.dbim-fa-btn--outline,
+a.dbim-fa-btn--outline:hover,
+a.dbim-fa-btn--outline:focus {
+  color: var(--dbim-wintergreen-dream);
+}
+
+/* ---- High-contrast theme ---- */
+[data-theme="dark"] .dbim-su-dl,
+[data-theme="dark"] .dbim-su-row {
+  border-color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-su-row dt,
+[data-theme="dark"] .dbim-su-row dd {
+  color: var(--dbim-key);
+}
+[data-theme="dark"] a.dbim-fa-btn,
+[data-theme="dark"] a.dbim-fa-btn:hover,
+[data-theme="dark"] a.dbim-fa-btn:focus {
+  color: #000;
+}
+[data-theme="dark"] a.dbim-fa-btn--outline,
+[data-theme="dark"] a.dbim-fa-btn--outline:hover,
+[data-theme="dark"] a.dbim-fa-btn--outline:focus {
+  color: var(--dbim-key);
+}
+/* ============================================================
+   108. FILED-SUCCESS PAGE: DETAILS LIST + LINK BUTTONS
+   APPEND AT THE VERY END of public/css/dbim.css (after section 107).
+   Uses sections 65 (note, card, buttons) and 90 (two columns) for the frame.
+   Existing variables only. No gradients, no shadows.
+
+   Contrast, light theme:
+     #162F6A on #FFFFFF 12.7:1 (labels) | #150202 on #FFFFFF 20:1 (values)
+     #FFFFFF on #162F6A 12.8:1 (primary button) | #162F6A on #D2DFFF 9.6:1 (outline hover)
+   Contrast, high-contrast theme:
+     #FFFF00 on #0B0C0E 18.2:1 | #000000 on #FFFF00 19.6:1
+   ============================================================ */
+
+/* ---- Details list: label | value, no lines between rows ---- */
+.dbim-su-dl {
+  margin: 0 0 1.5rem;
+}
+.dbim-su-row {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr); /* wide enough for the longest label */
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 0; /* no lines between rows */
+}
+.dbim-su-row dt {
+  color: var(--dbim-key);
+  font-weight: 600;
+}
+.dbim-su-row dd {
+  margin: 0;
+  color: var(--dbim-deep-earthy-brown);
+  font-weight: 700;
+  overflow-wrap: anywhere; /* long emails never push the layout sideways */
+}
+.dbim-su-subtitle {
+  margin-bottom: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (max-width: 575.98px) {
+  .dbim-su-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- .dbim-fa-btn used on <a>: keep the button colours on hover ---- */
+a.dbim-fa-btn,
+a.dbim-fa-btn:hover,
+a.dbim-fa-btn:focus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+}
+a.dbim-fa-btn--outline,
+a.dbim-fa-btn--outline:hover,
+a.dbim-fa-btn--outline:focus {
+  color: var(--dbim-wintergreen-dream);
+}
+
+/* ---- High-contrast theme ---- */
+[data-theme="dark"] .dbim-su-row dt,
+[data-theme="dark"] .dbim-su-row dd {
+  color: var(--dbim-key);
+}
+[data-theme="dark"] a.dbim-fa-btn,
+[data-theme="dark"] a.dbim-fa-btn:hover,
+[data-theme="dark"] a.dbim-fa-btn:focus {
+  color: #000;
+}
+[data-theme="dark"] a.dbim-fa-btn--outline,
+[data-theme="dark"] a.dbim-fa-btn--outline:hover,
+[data-theme="dark"] a.dbim-fa-btn--outline:focus {
+  color: var(--dbim-key);
+}
+/* ============================================================
+   109. SUCCESS BOX  (same family as the error summary, section 106)
+   APPEND AT THE VERY END of public/css/dbim.css (after section 108).
+   Linen box, 12px radius, 6px Liberty Green bar, round icon with a tick,
+   bold heading line. Colour is never the only cue: icon + heading text.
+   Existing variables only. No gradients, no shadows.
+
+   Contrast, light theme:
+     #150202 on #EBEAEA 17.2:1 (heading, text)
+     #FFFFFF tick on #198754 4.5:1 (icon, decorative)
+   Contrast, high-contrast theme:
+     #FFFF00 on #23232A 14.5:1
+   ============================================================ */
+
+.alert.alert-success {
+  position: relative;
+  padding: 1.25rem 1.5rem 1.25rem 3.75rem; /* room for the icon */
+  background-color: var(--dbim-linen); /* #EBEAEA */
+  border: 1px solid var(--dbim-grey-01); /* #C6C6C6 */
+  border-left: 6px solid var(--dbim-success); /* Liberty Green bar */
+  border-radius: 12px;
+  color: var(--dbim-deep-earthy-brown);
+}
+
+/* Icon (decorative): green circle with a tick */
+.alert.alert-success::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--dbim-success);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9.5 16.2 5.8 12.5l-1.4 1.4 5.1 5.1L20 8.5l-1.4-1.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+
+/* Heading line */
+.alert.alert-success > .alert-heading,
+.alert.alert-success > strong:first-child {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--dbim-deep-earthy-brown);
+  font-size: var(--dbim-fs-h3); /* 20px desktop, 16px mobile */
+  font-weight: 700;
+  line-height: 1.4;
+}
+/* a box with a single line: no gap under the heading */
+.alert.alert-success > .alert-heading:last-child {
+  margin-bottom: 0;
+}
+
+.alert.alert-success a {
+  color: var(--dbim-key);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+  .alert.alert-success {
+    padding: 1rem 1rem 1rem 3.25rem;
+  }
+  .alert.alert-success::before {
+    top: 1rem;
+    left: 0.875rem;
+  }
+}
+
+/* ---- High-contrast theme (yellow on near-black) ---- */
+[data-theme="dark"] .alert.alert-success {
+  background-color: var(--dbim-linen); /* #23232A */
+  border-color: var(--dbim-key);
+  border-left-color: var(--dbim-key);
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .alert.alert-success::before {
+  background-color: var(--dbim-key);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M9.5 16.2 5.8 12.5l-1.4 1.4 5.1 5.1L20 8.5l-1.4-1.4z'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .alert.alert-success > .alert-heading,
+[data-theme="dark"] .alert.alert-success > strong:first-child,
+[data-theme="dark"] .alert.alert-success a {
+  color: var(--dbim-key);
+}
+
+/* ---- Windows forced colours ---- */
+@media (forced-colors: active) {
+  .alert.alert-success {
+    border: 2px solid CanvasText;
+  }
+  .alert.alert-success::before {
+    forced-color-adjust: none;
+  }
+}
+
+/* ---- Print ---- */
+@media print {
+  .alert.alert-success {
+    background: none;
+    border: 1px solid #000;
+  }
+  .alert.alert-success::before {
+    display: none;
+  }
+}

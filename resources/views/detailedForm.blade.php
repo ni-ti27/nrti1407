@@ -1,5 +1,5 @@
-<link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/css/bootstrap-datepicker.min.css" rel="stylesheet"/>
 
 <style>
 .container.mt-5
@@ -9,6 +9,51 @@
         border-top:none;
         margin-top:0 !important;
     }
+    .datepicker {
+    width: 280px !important;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    font-size: 14px;
+}
+
+/* Header styling (month/year) */
+.datepicker table tr td.day,
+.datepicker table tr td.disabled,
+.datepicker table tr td.today,
+.datepicker table tr td.active {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    border-radius: 50%;
+}
+
+/* Highlight today */
+.datepicker table tr td.today {
+    background-color: #e0f7fa;
+    color: #007bff;
+}
+
+/* Highlight selected day */
+.datepicker table tr td.active {
+    background-color: #007bff;
+    color: #fff;
+}
+
+/* Navigation arrows bigger */
+.datepicker .prev, .datepicker .next {
+    font-size: 16px;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+}
+
+/* Responsive on small screens */
+@media (max-width: 576px) {
+    .datepicker {
+        width: 90vw !important;
+    }
+}
 </style>
 
 <body>
@@ -242,6 +287,63 @@
                                                     <h4 class="d-block text-center">Acceptance of Request (For Processing)</h4>
                                                     {{-- <input type="text" class="form-control" name="acceptance" id="acceptance" placeholder="Enter Remarks" required> --}}
                                                     <br>
+   @if ($submitRequest->is_bpl == 0)
+    <div class="row justify-content-center">
+
+        <div class="col-md-6 mb-3">
+            <label for="cash_receipt_no">
+                Cash Receipt Number<span class="text-danger">*</span>
+            </label>
+            <input type="text"
+                   class="form-control acceptance-field"
+                   name="cash_receipt_no"
+                   id="cash_receipt_no"
+                   value="{{ old('cash_receipt_no', $offlinePaymentDetails->cash_receipt_no ?? '') }}"
+                   required>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="cash_receipt_date">
+                Cash Receipt Date<span class="text-danger">*</span>
+            </label>
+            <input type="text"
+                   class="form-control acceptance-field"
+                   name="cash_receipt_date"
+                   id="cash_receipt_date"
+                   placeholder="DD-MM-YYYY"
+                   value="{{ old('cash_receipt_date', isset($offlinePaymentDetails->cash_receipt_date) ? \Carbon\Carbon::parse($offlinePaymentDetails->cash_receipt_date)->format('d-m-Y') : '') }}"
+                   autocomplete="off"
+                   required>
+        </div>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6 mb-3">
+            <label for="amount">Amount</label>
+            <input type="text"
+                   class="form-control"
+                   id="amount"
+                   value="₹10.00"
+                   disabled>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="receipt_file">
+                Upload Cash Receipt (PDF)<span class="text-danger">*</span>
+            </label>
+            <input type="file"
+                   class="form-control acceptance-field"
+                   name="receipt_file"
+                   id="receipt_file"
+                   accept="application/pdf"
+                   required>
+        </div>
+
+    </div>
+@endif
+
                                                 </div>
                                                 @endif
 
@@ -640,10 +742,21 @@
         </div>
     @include('UsersView.footer')
 </body>
+<!-- jQuery - Load only once -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 
+<!-- Bootstrap Datepicker -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/js/bootstrap-datepicker.min.js"></script>
 
 <script type="text/javascript">
-
+$(document).ready(function () {
+    $('#cash_receipt_date').datepicker({
+        format: 'dd-mm-yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        endDate: new Date()
+    });
+});
     let dropdownCount = 0;
 
     document.getElementById('add-dropdown').addEventListener('click', () =>

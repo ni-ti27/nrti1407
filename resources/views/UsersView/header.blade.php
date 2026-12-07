@@ -120,9 +120,6 @@
                     <a href="{{ route('sessionForm.destroy') }}" class="btn btn-link">Logout</a>
                 </div>
             </div>
-            <div class="alert alert-warning text-center mt-2 mb-0" role="alert">
-                The Echallan payment gateway is currently unavailable due to scheduled migration. Non-BPL users are requested to try filing their application later. We regret the inconvenience.
-            </div>
         @endif
     </div>
 </div>

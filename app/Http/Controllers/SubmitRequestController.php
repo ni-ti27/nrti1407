@@ -1923,4 +1923,67 @@ class SubmitRequestController extends Controller
 
     }
 
+    private function saveOfflinePaymentDetails($request, $regNo)
+{
+    $existingReceipt = DB::table('offline_payment_details')
+        ->where('reg_no', $regNo)
+        ->first();
+
+    $validated = $request->validate([
+        'cash_receipt_no' => 'required|string|max:100',
+        'cash_receipt_date' => 'required|date_format:d-m-Y',
+        'receipt_file' => ($existingReceipt ? 'nullable' : 'required')
+            . '|file|mimes:pdf|max:5120',
+    ]);
+
+    // Convert DD-MM-YYYY to YYYY-MM-DD
+    $cashReceiptDate = \Carbon\Carbon::createFromFormat(
+        'd-m-Y',
+        $validated['cash_receipt_date']
+    )->format('Y-m-d');
+
+    // Retain existing PDF if no new PDF is uploaded
+    $receiptPath = $existingReceipt->receipt_path ?? null;
+    $newReceiptPath = null;
+
+    if ($request->hasFile('receipt_file')) {
+        $newReceiptPath = $request->file('receipt_file')
+            ->store('offline-receipts', 'local');
+
+        $receiptPath = $newReceiptPath;
+    }
+
+    try {
+        DB::table('offline_payment_details')->updateOrInsert(
+            ['reg_no' => $regNo],
+            [
+                'cash_receipt_no' => $validated['cash_receipt_no'],
+                'cash_receipt_date' => $cashReceiptDate,
+                'amount' => 10.00,
+                'receipt_path' => $receiptPath,
+                'updated_at' => now(),
+            ]
+        );
+
+        // Delete previous PDF after successful replacement
+        if (
+            $newReceiptPath &&
+            $existingReceipt &&
+            $existingReceipt->receipt_path
+        ) {
+            \Illuminate\Support\Facades\Storage::disk('local')
+                ->delete($existingReceipt->receipt_path);
+        }
+
+    } catch (\Throwable $e) {
+
+        if ($newReceiptPath) {
+            \Illuminate\Support\Facades\Storage::disk('local')
+                ->delete($newReceiptPath);
+        }
+
+        throw $e;
+    }
+}
+
 }

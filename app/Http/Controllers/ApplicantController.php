@@ -134,10 +134,14 @@ class ApplicantController extends Controller
     public function saDetailedView($id)
     {
         try {
-            // Fetch saSubmitRequest and related data
-            $saSubmitRequest = sa_submit_request::with( 'state', 'village', 'district', 'saActionDetails', 'faaResponseData')->find($id);
+            // 404 for an unknown id (was: find() returned null and the next line crashed)
+            $saSubmitRequest = sa_submit_request::with(
+                'state', 'village', 'district', 'saActionDetails', 'faaResponseData'
+            )->findOrFail($id);
 
+            // ---------------------------------------------------------------
             // Department details
+            // ---------------------------------------------------------------
             $departmentDetails1 = DepartmentNew::where('dept_code', $saSubmitRequest->applied_dept)
                 ->where('office_code', 0)
                 ->where('suboffice_code', 0)
@@ -154,129 +158,156 @@ class ApplicantController extends Controller
                 ->first();
 
             $fullDeptData = [
-                'department' => $departmentDetails1,
-                'subDepartment' => $departmentDetails2,
+                'department'       => $departmentDetails1,
+                'subDepartment'    => $departmentDetails2,
                 'officeDepartment' => $departmentDetails3,
             ];
 
-            // Action details and assigned officer data
-            $statusId = $saSubmitRequest->saActionDetails->first()->status_id;
+            // ---------------------------------------------------------------
+            // Action details and assigned officer
+            // ---------------------------------------------------------------
+            $statusId = $saSubmitRequest->saActionDetails->first()?->status_id;
+
             $assignedOfficers = action_details::where('reg_no', $saSubmitRequest->reg_no)->first();
-            $assignedOfficerData = isset($assignedOfficers['assigned_off1'])
-                ? dept_officers_master::where('id', $assignedOfficers['assigned_off2'])->where('is_active', 1)->first()
+
+            // The old code checked assigned_off1 but queried with assigned_off2.
+            // Both now use assigned_off2. If off1 is the one you want, change both.
+            $assignedOfficerData = !empty($assignedOfficers?->assigned_off2)
+                ? dept_officers_master::where('id', $assignedOfficers->assigned_off2)
+                    ->where('is_active', 1)
+                    ->first()
                 : null;
 
-            // Action IDs based on status
-            $idsAction = ($statusId == 11) ? [19, 20] : [21, 22, 23];
-            $actions = ($statusId == 11) ? Actions::whereIn('id', $idsAction)->orderBy('id')->get() : null;
-
             // Officer details
-            $clerkOfficers = dept_officers_master::where('is_active', 1)->where('role', 5)->first();
-            $sicOfficers = dept_officers_master::where('is_active', 1)->where('role', 6)->first();
-
             $officersDetails = [
-                'clerk' => $clerkOfficers,
-                'sic' => $sicOfficers,
+                'clerk' => dept_officers_master::where('is_active', 1)->where('role', 5)->first(),
+                'sic'   => dept_officers_master::where('is_active', 1)->where('role', 6)->first(),
             ];
 
-            // Handle uploaded files
-            $getSAfiles = sa_uploaded_documents::where('sa_reg_no', $saSubmitRequest->sa_reg_no)->get();
+            // ---------------------------------------------------------------
+            // Uploaded files (second appeal)
+            // ---------------------------------------------------------------
             $saFiles = [];
             $requestedText = [];
 
-            if (!$getSAfiles->isEmpty()) {
-                foreach ($getSAfiles as $sa) {
-                    $file = [
-                        'document_category' => $sa['document_category'],
-                        'document_name' => $sa['doc_name'],
-                        'document_path' => Storage::url($sa['doc_path']),
-                        'document_name_original' => $sa['doc_original_name'],
-                        'meta_data' => $sa['meta_data'],
-                    ];
+            $getSAfiles = sa_uploaded_documents::where('sa_reg_no', $saSubmitRequest->sa_reg_no)->get();
 
-                    switch ($file['document_category']) {
-                        case 6:
-                            $saFiles['idProof'] = $file;
-                            break;
-                        case 4:
-                        case 5:
-                            $saFiles['supporting_doc'][] = $file;
-                            break;
-                        case 3:
-                            $saFiles['saFile'] = $file;
-                            break;
-                        case 1:
-                            $saFiles['newRequestFile'] = $file;
-                            $requestedText['rti_req'] = json_decode($file['meta_data'], true);
-                            break;
-                        case 2:
-                            $saFiles['faRequestFile'] = $file;
-                            $requestedText['faa_req'] = json_decode($file['meta_data'], true);
-                            break;
-                    }
+            foreach ($getSAfiles as $sa) {
+                // Skip rows with no stored path: Storage::url(null) gives a broken link
+                if (empty($sa['doc_path'])) {
+                    continue;
+                }
+
+                $file = [
+                    'document_category'      => $sa['document_category'],
+                    'document_name'          => $sa['doc_name'],
+                    'document_path'          => Storage::url($sa['doc_path']),
+                    'document_name_original' => $sa['doc_original_name'],
+                    'meta_data'              => $sa['meta_data'],
+                ];
+
+                switch ((int) $file['document_category']) {
+                    case 6:
+                        $saFiles['idProof'] = $file;
+                        break;
+                    case 4:
+                    case 5:
+                        $saFiles['supporting_doc'][] = $file;
+                        break;
+                    case 3:
+                        $saFiles['saFile'] = $file;
+                        break;
+                    case 1:
+                        $saFiles['newRequestFile'] = $file;
+                        $requestedText['rti_req'] = json_decode($file['meta_data'] ?? '', true);
+                        break;
+                    case 2:
+                        $saFiles['faRequestFile'] = $file;
+                        $requestedText['faa_req'] = json_decode($file['meta_data'] ?? '', true);
+                        break;
                 }
             }
 
-            // Additional request details if it's an online request
-            $requestDetails = [];
-            $faRequestDetails = [];
-
+            // ---------------------------------------------------------------
+            // Extra details when the original request was filed online
+            // ---------------------------------------------------------------
             if ($saSubmitRequest->online_request) {
                 $requestDetails = SubmitRequest::where('reg_no', $saSubmitRequest->reg_no)->first();
-                $requestDetails['filepath'] = Storage::url($requestDetails['document_path']);
-                $requestedText['rti_req'] = $requestDetails['request_text'];
 
-                $saFiles['newRequestFile'] = [
-                    "document_category" => 1,
-                    "document_name" => $requestDetails['document_name'],
-                    "document_path" => $requestDetails['filepath'],
-                    "document_name_original" => $requestDetails['document_name_original'],
-                ];
+                if ($requestDetails) {
+                    $requestedText['rti_req'] = $requestDetails['request_text'];
 
-                $faRequestDetails = fa_submit_request::with('pioResponseData')->where('reg_no', $saSubmitRequest->reg_no)->first();
-                $faComplainResp = $faRequestDetails->pioResponseData;
-                $faRequestDetails['faResponseReason'] = $faComplainResp->reason;
-                $requestedText['faa_req'] = $faRequestDetails['requested_note'];
+                    if (!empty($requestDetails['document_path'])) {
+                        $saFiles['newRequestFile'] = [
+                            'document_category'       => 1,
+                            'document_name'          => $requestDetails['document_name'],
+                            'document_path'          => Storage::url($requestDetails['document_path']),
+                            'document_name_original' => $requestDetails['document_name_original'],
+                        ];
+                    }
+                }
+
+                $faRequestDetails = fa_submit_request::where('reg_no', $saSubmitRequest->reg_no)->first();
+
+                if ($faRequestDetails) {
+                    $requestedText['faa_req'] = $faRequestDetails['requested_note'];
+                }
 
                 $getFAfiles = fa_uploaded_documents::where('reg_no', $saSubmitRequest->reg_no)
                     ->where('document_category', 2)
                     ->first();
 
-                    if (!empty($getFAfiles) && isset($getFAfiles['document_name'], $getFAfiles['document_path'], $getFAfiles['document_name_original'])) {
+                if (
+                    !empty($getFAfiles)
+                    && !empty($getFAfiles['document_name'])
+                    && !empty($getFAfiles['document_path'])
+                    && !empty($getFAfiles['document_name_original'])
+                ) {
                     $saFiles['faRequestFile'] = [
-                        "document_category" => 2,
-                        "document_name" => $getFAfiles['document_name'],
-                        "document_path" => Storage::url($getFAfiles['document_path']),
-                        "document_name_original" => $getFAfiles['document_name_original'],
+                        'document_category'      => 2,
+                        'document_name'          => $getFAfiles['document_name'],
+                        'document_path'          => Storage::url($getFAfiles['document_path']),
+                        'document_name_original' => $getFAfiles['document_name_original'],
                     ];
                 }
             }
 
-            $SA_Reply_To_Applicant = null;
+            // ---------------------------------------------------------------
+            // Officer reply (only for status 15)
+            // ---------------------------------------------------------------
+            $saReply = null;
 
             if ($statusId == 15) {
-                $SA_Reply_To_Applicant = SA_Reply_To_Applicant::where('sa_reg_no', $saSubmitRequest->sa_reg_no)
-                                            ->latest('created_at')
-                                            ->first(['reason', 'created_at']);
+                $saReply = SA_Reply_To_Applicant::where('sa_reg_no', $saSubmitRequest->sa_reg_no)
+                    ->latest('created_at')
+                    ->first(['reason', 'created_at']);
             }
 
-
             return view('saDetailedView', [
-                'datajs' => [$saSubmitRequest->applied_dept, $saSubmitRequest->applied_subdept],
-                'deptDetails' => $departmentDetails1->department,
-                'officeDetails' => $departmentDetails2->department,
-                'subOfficeDetails' => $departmentDetails3->department,
-                'saSubmitRequest' => $saSubmitRequest,
-                'assignedOfficerData' => $assignedOfficerData,
-                'officersDetails' => $officersDetails,
-                'fullDeptData' => $fullDeptData,
-                'requestedText' => $requestedText,
-                'SA_Reply_To_Applicant' => $SA_Reply_To_Applicant,
-                'saFiles' => $saFiles,
+                'datajs'                => [$saSubmitRequest->applied_dept, $saSubmitRequest->applied_subdept],
+                'deptDetails'           => $departmentDetails1?->department ?? '',
+                'officeDetails'         => $departmentDetails2?->department ?? '',
+                'subOfficeDetails'      => $departmentDetails3?->department ?? '',
+                'saSubmitRequest'       => $saSubmitRequest,
+                'assignedOfficerData'   => $assignedOfficerData,
+                'officersDetails'       => $officersDetails,
+                'fullDeptData'          => $fullDeptData,
+                'requestedText'         => $requestedText,
+                'SA_Reply_To_Applicant' => $saReply,
+                'saFiles'               => $saFiles,
             ]);
-        } catch (Exception $ex) {
-            return back()->with('warning', $ex->getMessage());
-        }
+        } catch (ModelNotFoundException $ex) {
+            abort(404);
+        } catch (\Throwable $ex) {
+            // Log the real error; do not show raw exception text to the public
+            Log::error('saDetailedView failed', [
+                'id'      => $id,
+                'message' => $ex->getMessage(),
+                'file'    => $ex->getFile(),
+                'line'    => $ex->getLine(),
+            ]);
 
+            return back()->with('warning', 'Unable to load the request details. Please try again.');
+        }
     }
 }

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Session as FacadesSession;
 use DateTime;
 use Carbon\Carbon;
+use Exception;
 
 class PaymentController extends Controller
 {
@@ -31,6 +32,7 @@ class PaymentController extends Controller
     }
     public function initiatePayment(Request $request)
     {
+        throw new \Exception('The Echallan payment gateway is currently unavailable due to scheduled migration. Please try again later. We regret the inconvenience.');
         // dump($request);
         $reg_no = null;
         $payableAmount = null;

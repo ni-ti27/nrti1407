@@ -291,6 +291,8 @@ class UserRequestController extends Controller
 
     public function editFormSubmit(Request $request, $id)
     {
+        return back()->with('Warning', 'The Echallan payment gateway is currently unavailable due to scheduled migration. Please try again later. We regret the inconvenience.');
+
         // 1. Honeypot Check
         if ($request->filled('middle_name')) {
             \Log::info("Bot caught by honeypot: " . $request->ip());
@@ -471,7 +473,11 @@ class UserRequestController extends Controller
 
     public function newFormSubmit(Request $request)
     {
-            // 1. Honeypot Check
+        if($request->is_bpl == 'no')
+        {
+            return back()->with('Warning', 'The Echallan payment gateway is currently unavailable due to scheduled migration. Please try again later. We regret the inconvenience.');
+        }
+        // 1. Honeypot Check
         if ($request->filled('middle_name')) {
             // Log the bot attempt if you want
             \Log::info("Bot caught by honeypot: " . $request->ip());

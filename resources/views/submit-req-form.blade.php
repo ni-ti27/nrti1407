@@ -32,6 +32,9 @@
                         {{Session::get('success')}}
                     </div>
                 @endif
+                @if(Session::has('Warning'))
+                    <div class="alert alert-warning text-center">{{ Session::get('Warning') }}</div>
+                @endif
                 <form id="first_req_form" name="first_req_form" method="post" enctype="multipart/form-data" action="{{ route('validate.form') }}" novalidate>
                     @csrf
                     @if ($errors->has('address_length_error'))
@@ -451,7 +454,7 @@
                                             <br>
                                         </div> --}}
                                             {{-- <button type="button" id="paymentButton" class="btn btn-success">Proceed to Fee Payment</button> --}}
-                                        <button type="submit" name="send" onclick="validateForm()" value="" class="btn btn-success pay_btn">Proceed to Fee Payment</button>
+                                        <button type="submit" name="send" value="" class="btn btn-success pay_btn">Proceed to Fee Payment</button>
                                     </div>
                                 </div>
                             </div>

@@ -29,7 +29,9 @@
                         {{Session::get('success')}}
                     </div>
                 @endif
-
+                @if(Session::has('Warning'))
+                    <div class="alert alert-warning text-center">{{ Session::get('Warning') }}</div>
+                @endif
                 <!-- Changed Action Route to your update route and passing the ID of the record -->
                 <form id="edit_req_form" name="edit_req_form" method="post" enctype="multipart/form-data" action="{{ route('update.form', $requestData->id) }}" novalidate>
                     @csrf

@@ -32,6 +32,7 @@ use Exception;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Session;
 use App\Rules\CaptchaValid;
+use Illuminate\Validation\Rule;
 
 class SecondAppealController extends Controller
 {
@@ -243,19 +244,125 @@ class SecondAppealController extends Controller
         {
             DB::beginTransaction();
 
-                        // 1. Honeypot Check
+            // 1. Honeypot Check
             if ($request->filled('middle_name')) {
-                // Log the bot attempt if you want
                 \Log::info("Bot caught by honeypot: " . $request->ip());
 
                 // Return success so the bot thinks it won, but don't save anything
                 return back()->with('success', 'Form submitted successfully!');
             }
-            $request->validate([
-                'captcha'   => ['required', new CaptchaValid],], [
-                // Custom error messages for a better user experience
-                'captcha.required' => 'Please enter the security code.',
 
+            // ---------------------------------------------------------------
+            // Conditional rule
+            //  FAA response = "No Response within the Time Limit" (value 2) -> FA reply copy optional
+            // ---------------------------------------------------------------
+            $faaNoResponseId = '2';
+            $faaReplyRequired = (string) $request->input('faa_resp_dropdown') !== $faaNoResponseId;
+
+            $request->validate([
+                'faa_resp_dropdown' => ['required'],
+
+                'sa_application_doc' => [
+                    Rule::requiredIf($faaReplyRequired),
+                    'nullable',
+                    'file',
+                    'mimes:pdf',
+                    'max:5120',
+                ],
+
+                'sa_document1' => [
+                    'nullable',
+                    'file',
+                    'mimes:pdf,doc,docx,txt,xls,xlsx,jpg,jpeg',
+                    'max:5120',
+                ],
+
+                'sa_document2' => [
+                    'nullable',
+                    'file',
+                    'mimes:pdf,doc,docx,txt,xls,xlsx,jpg,jpeg',
+                    'max:5120',
+                ],
+
+                'sa_document1_supporting_text' => [
+                    'nullable',
+                    'required_with:sa_document1',
+                    'string',
+                ],
+
+                'sa_document2_supporting_text' => [
+                    'nullable',
+                    'required_with:sa_document2',
+                    'string',
+                ],
+
+                'id_proof' => [
+                    'required',
+                ],
+
+                'id_proof_file' => [
+                    'required',
+                    'file',
+                    'mimes:pdf,jpg,jpeg',
+                    'max:2048',
+                ],
+
+                'declaration' => [
+                    'accepted',
+                ],
+
+                'captcha' => [
+                    'required',
+                    new CaptchaValid,
+                ],
+            ], [
+                'faa_resp_dropdown.required' =>
+                    'Please select a response from the dropdown.',
+
+                'sa_application_doc.required' =>
+                    'Please upload the copy of the First Appeal reply.',
+
+                'sa_application_doc.mimes' =>
+                    'The First Appeal reply must be a PDF file.',
+
+                'sa_application_doc.max' =>
+                    'The First Appeal reply must not exceed 5 MB.',
+
+                'sa_document1.mimes' =>
+                    'Supporting Document 1 must be a PDF, DOC, DOCX, TXT, XLS, XLSX, JPG or JPEG file.',
+
+                'sa_document1.max' =>
+                    'Supporting Document 1 must not exceed 5 MB.',
+
+                'sa_document2.mimes' =>
+                    'Supporting Document 2 must be a PDF, DOC, DOCX, TXT, XLS, XLSX, JPG or JPEG file.',
+
+                'sa_document2.max' =>
+                    'Supporting Document 2 must not exceed 5 MB.',
+
+                'sa_document1_supporting_text.required_with' =>
+                    'Please enter text for Supporting Document 1.',
+
+                'sa_document2_supporting_text.required_with' =>
+                    'Please enter text for Supporting Document 2.',
+
+                'id_proof.required' =>
+                    'Please select the ID proof document type.',
+
+                'id_proof_file.required' =>
+                    'Please upload your ID proof.',
+
+                'id_proof_file.mimes' =>
+                    'The ID proof must be a PDF, JPG or JPEG file.',
+
+                'id_proof_file.max' =>
+                    'The ID proof must not exceed 2 MB.',
+
+                'declaration.accepted' =>
+                    'Please accept the declaration before submitting.',
+
+                'captcha.required' =>
+                    'Please enter the security code.',
             ]);
 
             $submitRequestObj = new SubmitRequest;
@@ -264,28 +371,32 @@ class SecondAppealController extends Controller
             $saObject = new sa_submit_request();
             $nextSequenceValue = DB::select("SELECT NEXTVAL('main_sa_id')")[0]->nextval;
             $deptDetails = Rti_Dept_Id::where('dept_id', $deptCode)->first();
-            $saRegNo = $saObject->genRegNumber($deptDetails->pubauthcode,date('m').date('y'),$nextSequenceValue);
+            $saRegNo = $saObject->genRegNumber($deptDetails->pubauthcode, date('m') . date('y'), $nextSequenceValue);
 
-            if($request['phone_no'] == '' || $request['phone_no'] == 0)
+            if ($request['phone_no'] == '' || $request['phone_no'] == 0)
                 $request['phone_no'] = 0;
 
-            if($request->hasFile('sa_application_doc'))
+            // FA reply is optional when the FAA response is "No Response within the Time Limit".
+            // If a file was uploaded anyway, make sure it is valid.
+            if ($request->hasFile('sa_application_doc'))
             {
                 $fileFaaDoc = $request->file('sa_application_doc');
                 if (!$fileFaaDoc->isValid())
                     throw new Exception('FAA Reply Document is not a valid file.');
             }
-            else
-                throw new exception('FAA Reply Document Required');
+            elseif ($faaReplyRequired)
+            {
+                throw new Exception('FAA Reply Document Required');
+            }
 
-            if($request->hasFile('id_proof_file'))
+            if ($request->hasFile('id_proof_file'))
             {
                 $fileIdProof = $request->file('id_proof_file');
                 if (!$fileIdProof->isValid())
                     throw new Exception('ID Proof Document is not a valid file.');
             }
             else
-                throw new exception('ID Proof Document Required');
+                throw new Exception('ID Proof Document Required');
 
             $saObject->create([
                 'applied_dept' => $request['applied_dept'],
@@ -349,9 +460,9 @@ class SecondAppealController extends Controller
             ];
 
             // Iterate through the file categories and process uploads
+            // (an optional sa_application_doc that was not uploaded is simply skipped)
             foreach ($fileCategories as $inputName => $category) {
                 if ($request->hasFile($inputName)) {
-                    // Determine the supporting text input name based on the file input name
                     $supportingTextInputName = $inputName . '_supporting_text';
                     $supportingText = $request->input($supportingTextInputName, null); // Default to null if not provided
 
@@ -360,9 +471,8 @@ class SecondAppealController extends Controller
             }
 
             $ipAddress = $request->ip();
-            // dd($deptDetails->dept_code, $deptCode);
-            $clerk = dept_officers_master::where('role',5)->where('is_active',1)->first();
-            $stateInfoComissioner = dept_officers_master::where('role',6)->where('is_active',1)->first();
+            $clerk = dept_officers_master::where('role', 5)->where('is_active', 1)->first();
+            $stateInfoComissioner = dept_officers_master::where('role', 6)->where('is_active', 1)->first();
 
             $saActionDetailsData = [
                 'reg_no' => $saRegNo,
@@ -394,19 +504,25 @@ class SecondAppealController extends Controller
 
             $var1 = "Sir/Madam";
             $var2 = "New Second Appeal Request";
-            $var3 = "been received and assigned against your ".$roleName." ID";
+            $var3 = "been received and assigned against your " . $roleName . " ID";
 
-            $clerkMsg = "Dear ".$var1.", RTI ".$var2." registration number ".$saRegNo." has ".$var3." - Dept. of Information and Publicity";
-            $this->_sendSms($clerk->mobile_no,$clerkMsg);
+            $clerkMsg = "Dear " . $var1 . ", RTI " . $var2 . " registration number " . $saRegNo . " has " . $var3 . " - Dept. of Information and Publicity";
+            $this->_sendSms($clerk->mobile_no, $clerkMsg);
 
             // sms for applicant
-            $msg = "Your RTI New Second Appeal Request has been filed vide registration number ".$saRegNo." - Dept. of Information and Publicity";
-            $this->_sendSms($request['mobile_no'],$msg);
-
+            $msg = "Your RTI New Second Appeal Request has been filed vide registration number " . $saRegNo . " - Dept. of Information and Publicity";
+            $this->_sendSms($request['mobile_no'], $msg);
 
             return redirect('/SA-form')->with('success', 'Second Appeal Request Filed Succesfully');
         }
-        catch(Exception $ex)
+        // ValidationException extends Exception; without this block the field errors would be
+        // swallowed and shown only as a generic "The given data was invalid." warning.
+        catch (ValidationException $ve)
+        {
+            DB::rollback();
+            throw $ve;
+        }
+        catch (Exception $ex)
         {
             DB::rollback();
             return back()->with('warning', $ex->getMessage());
@@ -415,64 +531,207 @@ class SecondAppealController extends Controller
 
     public function secondAppealOfflineSave(Request $request)
     {
-        // dd($request->all());
         try
         {
             DB::beginTransaction();
 
             // 1. Honeypot Check
             if ($request->filled('middle_name')) {
-                // Log the bot attempt if you want
                 \Log::info("Bot caught by honeypot: " . $request->ip());
 
                 // Return success so the bot thinks it won, but don't save anything
                 return back()->with('success', 'Form submitted successfully!');
             }
 
-            $request->validate([
-                'captcha'   => ['required', new CaptchaValid],], [
-                // Custom error messages for a better user experience
-                'captcha.required' => 'Please enter the security code.',
+            // ---------------------------------------------------------------
+            // Conditional rules
+            //  - PIO response = "No Response within the time limit" -> PIO reply optional
+            //  - FAA response = "No Response within the Time Limit" (value 2) -> FA reply optional
+            // ---------------------------------------------------------------
+            $pioNoResponseIds = pioResponse::where('reason', 'ilike', '%no response%')
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->all();
 
+            $pioReplyRequired = !in_array((string) $request->input('pio_response_display'), $pioNoResponseIds, true);
+
+            // FAA responses are hard-coded in the form (no table): 2 = "No Response within the Time Limit"
+            $faaNoResponseId = '2';
+            $faaReplyRequired = (string) $request->input('faa_resp_dropdown') !== $faaNoResponseId;
+
+            $request->validate([
+                'rti_application_doc' => [
+                    'required',
+                    'file',
+                    'mimes:pdf',
+                    'max:5120',
+                ],
+
+                'pio_response_display' => ['required'],
+
+                // Always mandatory. Its requested text (faa_requested_text) is saved as this document's metadata.
+                'fa_application_doc' => [
+                    'required',
+                    'file',
+                    'mimes:pdf',
+                    'max:5120',
+                ],
+
+                'pio_reply_document' => [
+                    Rule::requiredIf($pioReplyRequired),
+                    'nullable',
+                    'file',
+                    'mimes:pdf',
+                    'max:5120',
+                ],
+
+                'faa_resp_dropdown' => ['required'],
+
+                'sa_application_doc' => [
+                    Rule::requiredIf($faaReplyRequired),
+                    'nullable',
+                    'file',
+                    'mimes:pdf',
+                    'max:5120',
+                ],
+
+                'sa_document1' => [
+                    'nullable',
+                    'file',
+                    'mimes:pdf,doc,docx,txt,xls,xlsx,jpg,jpeg',
+                    'max:5120',
+                ],
+
+                'sa_document2' => [
+                    'nullable',
+                    'file',
+                    'mimes:pdf,doc,docx,txt,xls,xlsx,jpg,jpeg',
+                    'max:5120',
+                ],
+
+                'sa_document1_supporting_text' => [
+                    'nullable',
+                    'required_with:sa_document1',
+                    'string',
+                ],
+
+                'sa_document2_supporting_text' => [
+                    'nullable',
+                    'required_with:sa_document2',
+                    'string',
+                ],
+
+                'id_proof' => ['required'],
+
+                'id_proof_file' => [
+                    'required',
+                    'file',
+                    'mimes:pdf,jpg,jpeg',
+                    'max:2048',
+                ],
+
+                'declaration' => ['accepted'],
+
+                'captcha' => [
+                    'required',
+                    new CaptchaValid,
+                ],
+            ], [
+                'rti_application_doc.required' =>
+                    'Please upload the copy of the RTI Application.',
+                'rti_application_doc.mimes' =>
+                    'The RTI Application copy must be a PDF file.',
+                'rti_application_doc.max' =>
+                    'The RTI Application copy must not exceed 5 MB.',
+
+                'pio_response_display.required' =>
+                    'Please select Ground For Appeal for RTI Application.',
+
+                'fa_application_doc.required' =>
+                    'Please upload the copy of the First Appeal application.',
+                'fa_application_doc.mimes' =>
+                    'The First Appeal application must be a PDF file.',
+                'fa_application_doc.max' =>
+                    'The First Appeal application must not exceed 5 MB.',
+
+                'pio_reply_document.required' =>
+                    'Please upload the copy of the PIO reply.',
+                'pio_reply_document.mimes' =>
+                    'The PIO reply must be a PDF file.',
+                'pio_reply_document.max' =>
+                    'The PIO reply must not exceed 5 MB.',
+
+                'faa_resp_dropdown.required' =>
+                    'Please select a response from the dropdown.',
+
+                'sa_application_doc.required' =>
+                    'Please upload the copy of the First Appeal reply.',
+                'sa_application_doc.mimes' =>
+                    'The First Appeal reply must be a PDF file.',
+                'sa_application_doc.max' =>
+                    'The First Appeal reply must not exceed 5 MB.',
+
+                'sa_document1.mimes' =>
+                    'Supporting Document 1 must be a PDF, DOC, DOCX, TXT, XLS, XLSX, JPG or JPEG file.',
+                'sa_document1.max' =>
+                    'Supporting Document 1 must not exceed 5 MB.',
+
+                'sa_document2.mimes' =>
+                    'Supporting Document 2 must be a PDF, DOC, DOCX, TXT, XLS, XLSX, JPG or JPEG file.',
+                'sa_document2.max' =>
+                    'Supporting Document 2 must not exceed 5 MB.',
+
+                'sa_document1_supporting_text.required_with' =>
+                    'Please enter text for Supporting Document 1.',
+                'sa_document2_supporting_text.required_with' =>
+                    'Please enter text for Supporting Document 2.',
+
+                'id_proof.required' =>
+                    'Please select the ID proof document type.',
+
+                'id_proof_file.required' =>
+                    'Please upload your ID proof.',
+                'id_proof_file.mimes' =>
+                    'The ID proof must be a PDF, JPG or JPEG file.',
+                'id_proof_file.max' =>
+                    'The ID proof must not exceed 2 MB.',
+
+                'declaration.accepted' =>
+                    'Please accept the declaration before submitting.',
+
+                'captcha.required' =>
+                    'Please enter the security code.',
             ]);
+
             $submitRequestObj = new SubmitRequest;
             $deptCode = $submitRequestObj->createDeptCode($request['applied_dept'], $request['applied_subdept'], $request['applied_office']);
 
             $saObject = new sa_submit_request();
             $nextSequenceValue = DB::select("SELECT NEXTVAL('main_sa_id')")[0]->nextval;
             $deptDetails = Rti_Dept_Id::where('dept_id', $deptCode)->first();
-            $saRegNo = $saObject->genRegNumber($deptDetails->pubauthcode,date('m').date('y'),$nextSequenceValue);
+            $saRegNo = $saObject->genRegNumber($deptDetails->pubauthcode, date('m') . date('y'), $nextSequenceValue);
 
-            if($request['phone_no'] == '' || $request['phone_no'] == 0)
+            if ($request['phone_no'] == '' || $request['phone_no'] == 0)
             {
                 $request['phone_no'] = 0;
             }
 
-            if($request->hasFile('fa_application_doc'))
-            {
-                $fileFaaDoc = $request->file('fa_application_doc');
-                if (!$fileFaaDoc->isValid())
-                    throw new Exception('FAA Reply Document is not a valid file.');
-            }
-            else
-                throw new exception('FAA Reply Document Required');
-
-            if($request->hasFile('id_proof_file'))
+            if ($request->hasFile('id_proof_file'))
             {
                 $fileIdProof = $request->file('id_proof_file');
                 if (!$fileIdProof->isValid())
                     throw new Exception('ID Proof Document is not a valid file.');
             }
             else
-                throw new exception('ID Proof Document Required');
+                throw new Exception('ID Proof Document Required');
 
-            $pioDetails = dept_officers_master::where('id',$request->pio_name)
-                ->whereIn('role',[2,3])
-                ->where('is_active',1)->first();
+            $pioDetails = dept_officers_master::where('id', $request->pio_name)
+                ->whereIn('role', [2, 3])
+                ->where('is_active', 1)->first();
 
-            $faaDetails = dept_officers_master::where('id',$request->faa_name)
-                ->where('role',4)
-                ->where('is_active',1)->first();
+            $faaDetails = dept_officers_master::where('id', $request->faa_name)
+                ->where('role', 4)
+                ->where('is_active', 1)->first();
 
             $saObject->create([
                 'applied_dept' => $request['applied_dept'],
@@ -520,48 +779,56 @@ class SecondAppealController extends Controller
                 'faa_response' => $request['faa_resp_dropdown'],
             ]);
 
-            // dump('control is here part 5');
-
             $folderPath = 'public/Second_Appeal_Documents/' . substr($deptDetails->dept_id, 0, 2);
             if (!Storage::exists($folderPath)) {
                 Storage::makeDirectory($folderPath);
             }
 
-            // Define the mapping of input names to document categories and supporting text inputs
+            // Mapping of input names to document categories.
+            // NOTE: pio_reply_document needs its OWN category (7 here). 6 is already id_proof_file.
             $fileCategories = [
                 'rti_application_doc' => 1,
                 'fa_application_doc' => 2,
                 'sa_application_doc' => 3,
-                'id_proof_file' => 6,
                 'sa_document1' => 4,
                 'sa_document2' => 5,
+                'id_proof_file' => 6,
+                'pio_reply_document' => 7,
             ];
 
-            if($request['user_text'] != '')
+            // Metadata (supporting text) saved with each document.
+            //  - fa_application_doc  -> First Appeal requested text (always present, as the file is mandatory)
+            //  - pio_reply_document  -> blank (the file can be optional)
+            //  - everything else     -> its own <input>_supporting_text, if any
+            $fixedSupportingText = [
+                'fa_application_doc' => $request->input('faa_requested_text'),
+                'pio_reply_document' => null,
+            ];
+
+            if ($request['user_text'] != '')
             {
                 Session::put('rtiRequestText', $request['user_text']);
             }
 
-            if($request['faa_requested_text'] != '')
+            if ($request['faa_requested_text'] != '')
             {
                 Session::put('faaRequestText', $request['faa_requested_text']);
             }
 
-            // Iterate through the file categories and process uploads
+            // Optional files (PIO reply / FA reply on "No Response") are simply skipped when not uploaded.
             foreach ($fileCategories as $inputName => $category) {
                 if ($request->hasFile($inputName)) {
-                    // Determine the supporting text input name based on the file input name
-                    $supportingTextInputName = $inputName . '_supporting_text';
-                    $supportingText = $request->input($supportingTextInputName, null);
+                    $supportingText = array_key_exists($inputName, $fixedSupportingText)
+                        ? $fixedSupportingText[$inputName]
+                        : $request->input($inputName . '_supporting_text', null);
 
                     $this->uploadDocument($deptDetails, $request->file($inputName), $folderPath, $saRegNo, $category, $supportingText);
                 }
             }
 
             $ipAddress = $request->ip();
-            // dd($deptDetails->dept_code, $deptCode);
-            $clerk = dept_officers_master::where('role',5)->where('is_active',1)->first();
-            $stateInfoComissioner = dept_officers_master::where('role',6)->where('is_active',1)->first();
+            $clerk = dept_officers_master::where('role', 5)->where('is_active', 1)->first();
+            $stateInfoComissioner = dept_officers_master::where('role', 6)->where('is_active', 1)->first();
 
             $saActionDetailsData = [
                 'reg_no' => $saRegNo,
@@ -593,23 +860,29 @@ class SecondAppealController extends Controller
 
             $var1 = "Sir/Madam";
             $var2 = "New Second Appeal Request";
-            $var3 = "been received and assigned against your ".$roleName." ID";
+            $var3 = "been received and assigned against your " . $roleName . " ID";
 
-            $clerkMsg = "Dear ".$var1.", RTI ".$var2." registration number ".$saRegNo." has ".$var3." - Dept. of Information and Publicity";
-            $this->_sendSms($clerk->mobile_no,$clerkMsg);
+            $clerkMsg = "Dear " . $var1 . ", RTI " . $var2 . " registration number " . $saRegNo . " has " . $var3 . " - Dept. of Information and Publicity";
+            $this->_sendSms($clerk->mobile_no, $clerkMsg);
 
             // sms for applicant
-            $msg = "Your RTI New Second Appeal Request has been filed vide registration number ".$saRegNo." - Dept. of Information and Publicity";
-            $this->_sendSms($request['mobile_no'],$msg);
+            $msg = "Your RTI New Second Appeal Request has been filed vide registration number " . $saRegNo . " - Dept. of Information and Publicity";
+            $this->_sendSms($request['mobile_no'], $msg);
 
             return redirect('/SA-form')->with('success', 'Second Appeal Request Filed Succesfully');
         }
-        catch(Exception $ex)
+        // ValidationException extends Exception, so without this block the field errors
+        // would be swallowed and shown only as a generic "The given data was invalid." warning.
+        catch (ValidationException $ve)
+        {
+            DB::rollback();
+            throw $ve;
+        }
+        catch (Exception $ex)
         {
             DB::rollback();
             return back()->with('warning', $ex->getMessage());
         }
-
     }
 
     public function saRequestDetailedView($id)

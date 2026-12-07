@@ -168,8 +168,15 @@
 
                                 <div class="row justify-content-center">
                                     <div class="col-md-12" style="text-align:center">
-                                        <p style="padding-top: 15px"><strong>RTI Application File: </strong>  <a href="{{ asset($saFiles['newRequestFile']['document_path']) }}" target="_blank">{{ $saFiles['newRequestFile']['document_name_original']}}</a></p>
-
+                                        <p style="padding-top: 15px"><strong>RTI Application File: </strong>
+                                            @if (!empty($saFiles['newRequestFile']['document_path']))
+                                                <a href="{{ asset($saFiles['newRequestFile']['document_path']) }}" target="_blank" rel="noopener">
+                                                    {{ $saFiles['newRequestFile']['document_name_original'] ?? 'View document' }}
+                                                </a>
+                                            @else
+                                                Not uploaded
+                                            @endif
+                                        </p>
 
                                         {{-- <p><strong>File Uploaded by Applicant: </strong><a href="{{ asset($filePath) }}" target="_blank">{{ $submitRequest->document_name_original }}</a></p> --}}
 
@@ -280,12 +287,31 @@
 
                                 <div class="row">
                                     <div class="col-md-6 mb-2">
-                                        <p style="padding-top: 15px"><strong>Second Appeal Document: </strong>  <a href="{{ asset($saFiles['saFile']['document_path']) }}" target="_blank">{{ $saFiles['saFile']['document_name_original']}}</a></p>
+                                        <p style="padding-top: 15px">
+                                            <strong>Second Appeal Document: </strong>
+                                            @if (!empty($saFiles['saFile']['document_path']))
+                                                <a href="{{ asset($saFiles['saFile']['document_path']) }}" target="_blank" rel="noopener">
+                                                    {{ $saFiles['saFile']['document_name_original'] ?? 'View document' }}
+                                                </a>
+                                            @else
+                                                Not uploaded
+                                            @endif
+                                        </p>
                                     </div>
                                     <div class="col-md-6">
-                                        <p style="padding-top: 15px"><strong>Id Proof Document: </strong>  <a href="{{ asset($saFiles['idProof']['document_path']) }}" target="_blank">{{ $saFiles['idProof']['document_name_original']}}</a></p>
+                                        <p style="padding-top: 15px">
+                                            <strong>Id Proof Document: </strong>
+                                            @if (!empty($saFiles['idProof']['document_path']))
+                                                <a href="{{ asset($saFiles['idProof']['document_path']) }}" target="_blank" rel="noopener">
+                                                    {{ $saFiles['idProof']['document_name_original'] ?? 'View document' }}
+                                                </a>
+                                            @else
+                                                Not uploaded
+                                            @endif
+                                        </p>
                                     </div>
                                 </div>
+
 
                                 @if(isset($saFiles['supporting_doc']))
                                     <div class="row">

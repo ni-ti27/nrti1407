@@ -595,9 +595,14 @@ class SubmitRequestController extends Controller
                             array_flip($actionDetailsFillable)
                         );
 
-                        // Store offline payment details for non-BPL applicants
-                        if ($submitRequestDetails['is_bpl'] == 0 && $submitRequestDetails['payment_mode'] == 2) {
-                               $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10);
+                       // Offline application fee is optional at acceptance; save only if officer entered it
+                        if ($submitRequestDetails['is_bpl'] == 0 && $submitRequestDetails['payment_mode'] == 2
+                            && ($request->filled('cash_receipt_no')
+                                || $request->filled('cash_receipt_date')
+                                || $request->filled('collected_by')
+                                || $request->hasFile('receipt_file'))) {
+                            // strict validation inside: if anything is filled, everything is required
+                            $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10);
                         }
 
                         // Update action details
@@ -977,21 +982,36 @@ class SubmitRequestController extends Controller
                         try
                         {
                             $statusBeforeDisposal = action_details::where('reg_no', $submitRequestDetails['reg_no'])
-                                        ->latest()->value('status_id');
-                             // Offline additional payment details
+                            ->latest()->value('status_id');
+
+                            // 1) Application fee - mandatory at disposal if NOT recorded at acceptance
+                            if ($submitRequestDetails['payment_mode'] == 2 && $submitRequestDetails['is_bpl'] == 0) {
+                                $appFeeExists = OfflinePaymentDetails::where('reg_no', $submitRequestDetails['reg_no'])
+                                    ->where('payment_type', 1)
+                                    ->exists();
+
+                                if (!$appFeeExists) {
+                                    $this->storeOfflinePaymentDetails(
+                                        $request,
+                                        $submitRequestDetails,
+                                        $deptDetails,
+                                        1,
+                                        10,
+                                        'app_'
+                                    );
+                                }
+                            }
+
+                            // 2) Additional fee (unchanged)
                             if ($submitRequestDetails['payment_mode'] == 2 && $statusBeforeDisposal == 9) {
                                 $additionalAmount = Additional_Payment_details::where('reg_no', $submitRequestDetails['reg_no'])
                                     ->latest()->value('payment_amount');
 
                                 $this->storeOfflinePaymentDetails(
-                                    $request,
-                                    $submitRequestDetails,
-                                    $deptDetails,
-                                    2,
-                                    $additionalAmount,
-                                    'addl_'
+                                    $request, $submitRequestDetails, $deptDetails, 2, $additionalAmount, 'addl_'
                                 );
                             }
+
                             $dispose_of = $fetchedDetails['dispose_of'] ?? null;
                             $fileNoDisposal = $fetchedDetails['file_no_disposal'] ?? null;
                             $disposalReason = $fetchedDetails['info_provided_citizen'] ?? null;

@@ -298,11 +298,13 @@
                         <br>
                         <div class="card">
                             <div class="card-body">
-                                @php
+                               @php
                                     $currentStatusId = optional($submitRequest->actionDetails->first())->status_id;
                                     $appFeePayment   = $offlinePaymentDetails->firstWhere('payment_type', 1);
                                     $addlPayment     = $offlinePaymentDetails->firstWhere('payment_type', 2);
                                     $showAddlOffline = $submitRequest->payment_mode == 2 && $currentStatusId == 9;
+                                    // application fee not recorded at acceptance -> must be entered at disposal
+                                    $showAppFeeOffline = $submitRequest->payment_mode == 2 && $submitRequest->is_bpl == 0 && !$appFeePayment;
                                 @endphp
                                 <form id="actionForm" enctype="multipart/form-data" action="{{ route('changeAction.form') }}" method="POST" onsubmit="return validateForm(event)">
                                     @csrf
@@ -335,80 +337,44 @@
                                                     <input type="hidden" id="is_bpl" value="{{ $submitRequest->is_bpl }}">
                                                     <input type="hidden" id="payment_mode" value="{{ $submitRequest->payment_mode }}">
                                                     <br>
-                                    @if ($submitRequest->is_bpl == 0 && $submitRequest->payment_mode == 2)
-                                        <div class="row justify-content-center">
-
-                                            <div class="col-md-6 mb-3">
-                                                <label for="cash_receipt_no">
-                                                    Cash Receipt Number<span class="text-danger">*</span>
-                                                </label>
-                                                <input type="text"
-                                                    class="form-control acceptance-field"
-                                                    name="cash_receipt_no"
-                                                    id="cash_receipt_no"
-                                                    value="{{ old('cash_receipt_no', $appFeePayment->cash_receipt_no ?? '') }}"
-                                                    required>
-                                            </div>
-
-                                            <div class="col-md-6 mb-3">
-                                                <label for="cash_receipt_date">
-                                                    Cash Receipt Date<span class="text-danger">*</span>
-                                                </label>
-                                                <input type="text"
-                                                    class="form-control acceptance-field"
-                                                    name="cash_receipt_date"
-                                                    id="cash_receipt_date"
-                                                    placeholder="DD-MM-YYYY"
-                                                    value="{{ old('cash_receipt_date', isset($offlinePaymentDetails->cash_receipt_date) ? \Carbon\Carbon::parse($appFeePayment->cash_receipt_date)->format('d-m-Y') : '') }}"
-                                                    autocomplete="off"
-                                                    required>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="row justify-content-center">
-
-                                            <div class="col-md-6 mb-3">
-                                                <label for="amount">Amount</label>
-                                                <input type="text"
-                                                    class="form-control"
-                                                    id="amount"
-                                                    value="₹10.00"
-                                                    disabled>
-                                            </div>
-
-                                            <div class="col-md-6 mb-3">
-                                                <label for="collected_by">
-                                                    Collected By<span class="text-danger">*</span>
-                                                </label>
-                                                <input type="text"
-                                                    class="form-control acceptance-field"
-                                                    name="collected_by"
-                                                    id="collected_by"
-                                                    value="{{ old('collected_by', $appFeePayment->collected_by ?? '') }}"
-                                                    required>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="row justify-content-center">
-
-                                            <div class="col-md-6 mb-3">
-                                                <label for="receipt_file">
-                                                    Upload Cash Receipt (PDF)<span class="text-danger">*</span>
-                                                 <span for="reply_doc" style="color: blue; font-size: 12px"> (File Type .pdf, Max Size: 1MB)</span>
-
-                                                </label>
-                                                <input type="file"
-                                                    class="form-control acceptance-field"
-                                                    name="receipt_file"
-                                                    id="receipt_file"
-                                                    accept="application/pdf"
-                                                    required>
-                                            </div>
-
-                                        </div>
-                                    @endif
+                                @if ($submitRequest->is_bpl == 0 && $submitRequest->payment_mode == 2)
+                                <h5 class="text-center">Offline Application Fee Details
+                                    <small class="text-muted">(Optional - can be entered at the time of disposal)</small>
+                                </h5>
+                                <div class="row justify-content-center">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cash_receipt_no">Cash Receipt Number</label>
+                                        <input type="text" class="form-control acceptance-field" name="cash_receipt_no" id="cash_receipt_no"
+                                            value="{{ old('cash_receipt_no', $appFeePayment->cash_receipt_no ?? '') }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cash_receipt_date">Cash Receipt Date</label>
+                                        <input type="text" class="form-control acceptance-field" name="cash_receipt_date" id="cash_receipt_date"
+                                            placeholder="DD-MM-YYYY" autocomplete="off"
+                                            value="{{ old('cash_receipt_date', isset($appFeePayment->cash_receipt_date) ? \Carbon\Carbon::parse($appFeePayment->cash_receipt_date)->format('d-m-Y') : '') }}">
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="amount">Amount</label>
+                                        <input type="text" class="form-control" id="amount" value="₹10.00" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="collected_by">Collected By</label>
+                                        <input type="text" class="form-control acceptance-field" name="collected_by" id="collected_by"
+                                            value="{{ old('collected_by', $appFeePayment->collected_by ?? '') }}">
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="receipt_file">Upload Cash Receipt (PDF)
+                                            <span style="color: blue; font-size: 12px">(File Type .pdf, Max Size: 1MB)</span>
+                                        </label>
+                                        <input type="file" class="form-control acceptance-field" name="receipt_file" id="receipt_file"
+                                            accept="application/pdf">
+                                    </div>
+                                </div>
+                            @endif
 
                                                 </div>
                                                 @endif
@@ -691,6 +657,42 @@
                                                 <div class="row justify-content-center hiddenAction8">
                                                     <br>
                                                     <br>
+                                                    @if($showAppFeeOffline)
+                                                    <hr>
+                                                    <h4 class="d-block text-center">Offline Application Fee Details</h4>
+                                                    <input type="hidden" id="has_app_offline" value="1">
+                                                    <br>
+                                                    <div class="row justify-content-center">
+                                                        <div class="col-md-6 mb-3">
+                                                            <label for="app_cash_receipt_no">Cash Receipt Number<span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="app_cash_receipt_no" id="app_cash_receipt_no">
+                                                        </div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <label for="app_cash_receipt_date">Cash Receipt Date<span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="app_cash_receipt_date" id="app_cash_receipt_date"
+                                                                placeholder="DD-MM-YYYY" autocomplete="off">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row justify-content-center">
+                                                        <div class="col-md-6 mb-3">
+                                                            <label for="app_amount">Amount</label>
+                                                            <input type="text" class="form-control" id="app_amount" value="₹10.00" disabled>
+                                                        </div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <label for="app_collected_by">Collected By<span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="app_collected_by" id="app_collected_by">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row justify-content-center">
+                                                        <div class="col-md-6 mb-3">
+                                                            <label for="app_receipt_file">Upload Cash Receipt (PDF)<span class="text-danger">*</span>
+                                                                <span style="color: blue; font-size: 12px"> (File Type .pdf, Max Size: 1MB)</span>
+                                                            </label>
+                                                            <input type="file" class="form-control" name="app_receipt_file" id="app_receipt_file" accept="application/pdf">
+                                                        </div>
+                                                    </div>
+                                                    <br>
+                                                    @endif
                                                     @if($showAddlOffline)
                                                     <hr>
                                                     <h4 class="d-block text-center">Offline Additional Payment Details</h4>
@@ -858,12 +860,12 @@
 
 <script type="text/javascript">
 $(document).ready(function () {
-  $('#cash_receipt_date, #addl_cash_receipt_date').datepicker({
-    format: 'dd-mm-yyyy',
-    autoclose: true,
-    todayHighlight: true,
-    endDate: new Date()
-});
+    $('#cash_receipt_date, #app_cash_receipt_date, #addl_cash_receipt_date').datepicker({
+        format: 'dd-mm-yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        endDate: new Date()
+    });
 });
     let dropdownCount = 0;
 
@@ -1362,6 +1364,40 @@ $(document).ready(function () {
         return true;
     }
 
+    function offlineReceiptAnyFilled(p)
+    {
+        var f = document.getElementById(p + 'receipt_file');
+        return ($('#' + p + 'cash_receipt_no').val() || '').trim() !== ''
+            || ($('#' + p + 'cash_receipt_date').val() || '').trim() !== ''
+            || ($('#' + p + 'collected_by').val() || '').trim() !== ''
+            || (f && f.files.length > 0);
+    }
+
+    function validateOfflineReceipt(p)
+    {
+        if (($('#' + p + 'cash_receipt_no').val() || '').trim() === '') {
+            alert('Please Enter Cash Receipt Number'); return false;
+        }
+        if (($('#' + p + 'cash_receipt_date').val() || '').trim() === '') {
+            alert('Please Select Cash Receipt Date'); return false;
+        }
+        if (($('#' + p + 'collected_by').val() || '').trim() === '') {
+            alert('Please Enter Collected By'); return false;
+        }
+        var input = document.getElementById(p + 'receipt_file');
+        if (!input || input.files.length === 0) {
+            alert('Please Upload Cash Receipt PDF'); return false;
+        }
+        var f = input.files[0];
+        if (f.type != 'application/pdf') {
+            alert('Please Upload PDF File Only.'); return false;
+        }
+        if (f.size > 1 * 1024 * 1024) {
+            alert('Maximum 1MB upload allowed.'); return false;
+        }
+        return true;
+    }
+
     function validateForm(event)
     {
         // Reset previous validation errors
@@ -1371,58 +1407,16 @@ $(document).ready(function () {
         switch (selectedAction) {
             case '1':
 
-            // Offline payment validation for non-BPL applicants
             var isBpl = $('#is_bpl').val();
             var paymentMode = $('#payment_mode').val();
 
-                if (isBpl == '0' && paymentMode == '2') {
-
-                    var receiptNo = $('#cash_receipt_no').val();
-
-                    if (receiptNo == null || receiptNo.trim() == '') {
-                        alert('Please Enter Cash Receipt Number');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var receiptDate = $('#cash_receipt_date').val();
-
-                    if (receiptDate == null || receiptDate.trim() == '') {
-                        alert('Please Select Cash Receipt Date');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var collectedBy = $('#collected_by').val();
-
-                    if (collectedBy == null || collectedBy.trim() == '') {
-                        alert('Please Enter Collected By');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var receiptInput = document.getElementById('receipt_file');
-
-                    if (!receiptInput || receiptInput.files.length === 0) {
-                        alert('Please Upload Cash Receipt PDF');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var receiptFile = receiptInput.files[0];
-
-                    if (receiptFile.type != 'application/pdf') {
-                        alert('Please Upload PDF File Only.');
-                        event.preventDefault();
-                        return false;
-                    }
-                    else if (receiptFile.size > 1 * 1024 * 1024) {
-                        alert('Maximum 1MB upload allowed.');
-                        event.preventDefault();
-                        return false;
-                    }
+            // Optional at acceptance; if the officer starts filling it, everything must be filled
+            if (isBpl == '0' && paymentMode == '2' && offlineReceiptAnyFilled('')) {
+                if (!validateOfflineReceipt('')) {
+                    event.preventDefault();
+                    return false;
                 }
-
+            }
                 var confirmed = confirm("Are you sure you want to submit?");
                 if(confirmed != true)
                 {
@@ -1593,48 +1587,15 @@ $(document).ready(function () {
                 break;
 
             case '8':
-                // Offline additional payment (rendered only when status 9 and payment_mode 2)
-                if ($('#has_addl_offline').length) {
-
-                    var addlReceiptNo = $('#addl_cash_receipt_no').val();
-                    if (addlReceiptNo == null || addlReceiptNo.trim() == '') {
-                        alert('Please Enter Cash Receipt Number');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var addlReceiptDate = $('#addl_cash_receipt_date').val();
-                    if (addlReceiptDate == null || addlReceiptDate.trim() == '') {
-                        alert('Please Select Cash Receipt Date');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var addlCollectedBy = $('#addl_collected_by').val();
-                    if (addlCollectedBy == null || addlCollectedBy.trim() == '') {
-                        alert('Please Enter Collected By');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var addlReceiptInput = document.getElementById('addl_receipt_file');
-                    if (!addlReceiptInput || addlReceiptInput.files.length === 0) {
-                        alert('Please Upload Cash Receipt PDF');
-                        event.preventDefault();
-                        return false;
-                    }
-
-                    var addlReceiptFile = addlReceiptInput.files[0];
-                    if (addlReceiptFile.type != 'application/pdf') {
-                        alert('Please Upload PDF File Only.');
-                        event.preventDefault();
-                        return false;
-                    }
-                    else if (addlReceiptFile.size > 1 * 1024 * 1024) {
-                        alert('Maximum 1MB upload allowed.');
-                        event.preventDefault();
-                        return false;
-                    }
+                // Application fee: mandatory only if it was not recorded at acceptance
+                if ($('#has_app_offline').length && !validateOfflineReceipt('app_')) {
+                    event.preventDefault();
+                    return false;
+                }
+                // Additional fee (status 9, offline)
+                if ($('#has_addl_offline').length && !validateOfflineReceipt('addl_')) {
+                    event.preventDefault();
+                    return false;
                 }
                 // Request Dispose of
                 var disposeOf = document.getElementById("dispose_of").value;

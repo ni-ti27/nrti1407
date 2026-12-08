@@ -25,6 +25,7 @@ use App\Models\Req_to_applicant;
 use App\Models\FaActions;
 use App\Models\SA_Reply_To_Applicant;
 use Illuminate\Http\Request;
+use App\Models\OfflinePaymentDetails;
 
 class ApplicantController extends Controller
 {
@@ -46,6 +47,10 @@ class ApplicantController extends Controller
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
         ->get();
 
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $submitRequest->reg_no)
+        ->orderBy('payment_type')
+        ->get();
+
         $reqestDisposeOf = Req_dispose_of::where('reg_no',$submitRequest->reg_no)->first();
         $requestToApplicant = Req_to_applicant::where('reg_no',$submitRequest->reg_no)->first();
         // dd($reqestDisposeOf);
@@ -58,7 +63,8 @@ class ApplicantController extends Controller
             'paymentDetails' => $paymentDetails,
             'reqestDisposeOf' => $reqestDisposeOf,
             'requestToApplicant' => $requestToApplicant,
-            'submitReqId' => $submitReqId
+            'submitReqId' => $submitReqId,
+            'offlinePaymentDetails' => $offlinePaymentDetails
         ]);
     }
 

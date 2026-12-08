@@ -76,7 +76,7 @@
                 <a class="nav-link" href="/searchDepartment">Public Authorities Available</a>
                 <h2>RTI Online</h2>
                 <p>Version 1.0</p>
-                <p>An Initiative of Department of Information & Publicity, Govt. of Goa</p>
+                <p>An Initiative of General Administration Department (GAD), Govt. of Goa</p>
             </div>
         </div>
 

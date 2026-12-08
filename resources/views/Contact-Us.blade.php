@@ -30,12 +30,11 @@
 then they may contact below mentioned officials.</h5>
                     <!-- <h5 class="card-header">Department of Information and Publicity</h5> -->
                     <div class="card-body">
-                        <p class="card-text">Department of Information and Publicity</p>
+                       <p class="card-text">General Administration Department (GAD)</p>
                         <p class="card-text">Government of Goa</p>
-                        <p class="card-text">Udyog Bhavan, 3rd Floor,</p>
-                        <p class="card-text">Panaji – Goa. Pin 403001, India.</p>
-                        <p class="card-text">Email: <a href="mailto:dir-dip.goa@gov.in">@obfuscateEmail('dir-dip.goa@gov.in')</a></p>
-                        <p class="card-text">Telephone: 2223157 / 2422675 / 2226047</p>
+                        <p class="card-text">Secretariat, Alto Porvorim,</p>
+                        <p class="card-text">Porvorim, Penha de Franc,</p>
+                        <p class="card-text">Goa – 403521, India.</p>
                     </div>
                 </div>
             </div>

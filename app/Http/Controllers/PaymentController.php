@@ -32,8 +32,16 @@ class PaymentController extends Controller
     }
     public function initiatePayment(Request $request)
     {
-        throw new \Exception('The Echallan payment gateway is currently unavailable due to scheduled migration. Please try again later. We regret the inconvenience.');
-        // dump($request);
+        $requestData = json_decode($request['reg_no_details'],true);
+        if($requestData != null)
+        {
+            $regNo = $requestData['reg_no'];
+                // Offline payment handling
+            if ($this->saveOfflinePaymentMode($requestData['reg_no'])) {
+                return view('Applicant.additional_payment_offline', compact('regNo'));
+            }
+
+        }
         $reg_no = null;
         $payableAmount = null;
         $echallanNumber = null;
@@ -951,5 +959,19 @@ class PaymentController extends Controller
         $url = "https://rtionline.goa.gov.in/payment-verify/{$paymentId}";
         return redirect($url);
 
+    }
+
+    private function saveOfflinePaymentMode($regNo)
+    {
+        $submitRequest = SubmitRequest::where('reg_no', $regNo)->first();
+
+        if (!$submitRequest) {
+            return false;
+        }
+
+        $submitRequest->payment_mode = 2;
+        $submitRequest->save();
+
+        return true;
     }
 }

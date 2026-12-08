@@ -24,7 +24,7 @@
         <div class="row justify-content-center">
             <div class="col-md-12">
                 <div class="card">
-                    <h5 class="card-header">Department of Information and Publicity</h5>
+                    <h5 class="card-header">General Administration Department (GAD)</h5>
                     <div class="card-body">
                         <p style="color: red;">Q1: To which Public Authority can I file a request through this portal?</p>
                         <p style="color: black;"> A: An applicant who desires to obtain information under the RTI Act, 2005 can make a request

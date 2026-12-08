@@ -447,7 +447,7 @@
                                     </div>
                                     <div class="row justify-content-center">
                                     <x-captcha />
-                                        <button type="submit" name="send" value="" class="btn btn-success pay_btn">Proceed to Fee Payment</button>
+                                        <button type="submit" name="send" value="" class="btn btn-success pay_btn">Submit RTI Application</button>
                                     </div>
                                 </div>
 

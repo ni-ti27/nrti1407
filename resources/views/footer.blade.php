@@ -69,9 +69,9 @@
                     <img src="/images/nic-logo-revise.png" alt="National Informatics Centre" style="width:150px">
                 </div>
                     <div class="col-12 mt-3">
-                        <p>Contents of the site provided by Department of Information & Publicity, Government of Goa</p>
+                        <p>Contents of the site provided by General Administration Department (GAD), Government of Goa</p>
                         <p>Copyright © 2024. All rights reserved.
-                            Designed, Developed and Hosted by National Informatics Centre, Goa on the instructions of DIP.
+                            Designed, Developed and Hosted by National Informatics Centre, Goa on the instructions of GAD.
                         </p>
                     </div>
                     <div class="col-12 mt-3 d-flex justify-content-center">

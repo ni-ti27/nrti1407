@@ -40,6 +40,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use App\Models\AppReqStatus;
 use Illuminate\Support\Facades\Session;
+use App\Models\OfflinePaymentDetails;
+use Illuminate\Support\Facades\Validator;
 
 class SubmitRequestController extends Controller
 {
@@ -328,6 +330,12 @@ class SubmitRequestController extends Controller
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
         ->get();
 
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $submitRequest->reg_no)
+        ->orderBy('payment_type')
+        ->get();
+        $additionalAmount = Additional_Payment_details::where('reg_no', $submitRequest->reg_no)
+        ->latest()->value('payment_amount');
+
         return view('detailedForm', [
             'deptDetails' => $departmentDetails1->department,
             'officeDetails' => $departmentDetails2->department,
@@ -341,6 +349,9 @@ class SubmitRequestController extends Controller
             'officersDetails' => $officersDetails,
             'paymentDetails' => $paymentDetails,
             'fullDeptData' => $fullDeptData,
+            'offlinePaymentDetails' => $offlinePaymentDetails,
+            'additionalAmount' => $additionalAmount,
+
         ]);
     }
 
@@ -374,6 +385,10 @@ class SubmitRequestController extends Controller
         ->where('sr.reg_no', $submitRequest->reg_no)
         ->where('payment__details.status', 'Success')
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
+        ->get();
+
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $submitRequest->reg_no)
+        ->orderBy('payment_type')
         ->get();
 
         $reqestDisposeOf = Req_dispose_of::where('reg_no', $submitRequest->reg_no)->first();
@@ -412,6 +427,7 @@ class SubmitRequestController extends Controller
             'paymentDetails' => $paymentDetails,
             'reqestDisposeOf' => $reqestDisposeOf,
             'requestToApplicant' => $requestToApplicant,
+            'offlinePaymentDetails' => $offlinePaymentDetails
         ]);
     }
 
@@ -558,17 +574,39 @@ class SubmitRequestController extends Controller
             {
                 switch ($actionSelected) {
                     case 1:
-                        // dd('case 1');
+
+                    DB::beginTransaction();
+
+                    try {
+
                         $actionDetailsData['status_id'] = 2;
 
-                        $currentActionDetails = action_details::where('reg_no', $submitRequestDetails['reg_no'])->latest()->first();
+                        $currentActionDetails = action_details::where(
+                            'reg_no',
+                            $submitRequestDetails['reg_no']
+                        )->latest()->first();
+
                         $currentActionDetailsArray = $currentActionDetails->toArray();
 
                         $actionDetailsFillable = $currentActionDetails->getFillable();
-                        $dataToInsert = array_intersect_key($currentActionDetailsArray, array_flip($actionDetailsFillable));
 
-                        $actionDetails = action_details::where('reg_no', $submitRequestDetails['reg_no'])->update($actionDetailsData);
+                        $dataToInsert = array_intersect_key(
+                            $currentActionDetailsArray,
+                            array_flip($actionDetailsFillable)
+                        );
 
+                        // Store offline payment details for non-BPL applicants
+                        if ($submitRequestDetails['is_bpl'] == 0 && $submitRequestDetails['payment_mode'] == 2) {
+                               $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10);
+                        }
+
+                        // Update action details
+                        action_details::where(
+                            'reg_no',
+                            $submitRequestDetails['reg_no']
+                        )->update($actionDetailsData);
+
+                        // Store application history
                         $historyData = [
                             'reg_no' => $submitRequestDetails['reg_no'],
                             'changes' => $actionData['change'],
@@ -576,9 +614,19 @@ class SubmitRequestController extends Controller
                             'action_details_id' => $currentActionDetails->id,
                             'current_dept_id' => $submitRequestDetails['dept_id'],
                         ];
+
                         application_history::create($historyData);
 
-                        break;
+                        DB::commit();
+
+                    } catch (\Exception $e) {
+
+                        DB::rollBack();
+
+                        throw $e;
+                    }
+
+                    break;
 
                     case 2:
                         // dd('case 2');
@@ -928,6 +976,22 @@ class SubmitRequestController extends Controller
                         DB::beginTransaction();
                         try
                         {
+                            $statusBeforeDisposal = action_details::where('reg_no', $submitRequestDetails['reg_no'])
+                                        ->latest()->value('status_id');
+                             // Offline additional payment details
+                            if ($submitRequestDetails['payment_mode'] == 2 && $statusBeforeDisposal == 9) {
+                                $additionalAmount = Additional_Payment_details::where('reg_no', $submitRequestDetails['reg_no'])
+                                    ->latest()->value('payment_amount');
+
+                                $this->storeOfflinePaymentDetails(
+                                    $request,
+                                    $submitRequestDetails,
+                                    $deptDetails,
+                                    2,
+                                    $additionalAmount,
+                                    'addl_'
+                                );
+                            }
                             $dispose_of = $fetchedDetails['dispose_of'] ?? null;
                             $fileNoDisposal = $fetchedDetails['file_no_disposal'] ?? null;
                             $disposalReason = $fetchedDetails['info_provided_citizen'] ?? null;
@@ -1923,67 +1987,80 @@ class SubmitRequestController extends Controller
 
     }
 
-    private function saveOfflinePaymentDetails($request, $regNo)
-{
-    $existingReceipt = DB::table('offline_payment_details')
-        ->where('reg_no', $regNo)
-        ->first();
+   private function storeOfflinePaymentDetails(
+    $request,
+    $submitRequestDetails,
+    $deptDetails,
+    int $paymentType = 1,
+    $amount = null,
+    string $prefix = ''
+    ) {
+        $validator = Validator::make($request->all(), [
+            $prefix . 'cash_receipt_no'   => 'required|string|max:100',
+            $prefix . 'cash_receipt_date' => 'required|date_format:d-m-Y',
+            $prefix . 'collected_by'      => 'required|string|max:150',
+            $prefix . 'receipt_file'      => 'required|file|mimes:pdf|max:1024',
+        ], [], [
+            $prefix . 'cash_receipt_no'   => 'cash receipt number',
+            $prefix . 'cash_receipt_date' => 'cash receipt date',
+            $prefix . 'collected_by'      => 'collected by',
+            $prefix . 'receipt_file'      => 'cash receipt PDF',
+        ]);
 
-    $validated = $request->validate([
-        'cash_receipt_no' => 'required|string|max:100',
-        'cash_receipt_date' => 'required|date_format:d-m-Y',
-        'receipt_file' => ($existingReceipt ? 'nullable' : 'required')
-            . '|file|mimes:pdf|max:5120',
-    ]);
+        if ($validator->fails()) {
+            throw new \Exception($validator->errors()->first());
+        }
+        $fileName = null;
+        $path = null;
+        $file = null;
 
-    // Convert DD-MM-YYYY to YYYY-MM-DD
-    $cashReceiptDate = \Carbon\Carbon::createFromFormat(
-        'd-m-Y',
-        $validated['cash_receipt_date']
-    )->format('Y-m-d');
+        if ($request->hasFile($prefix . 'receipt_file')) {
+            $folderPath = 'public/Document_Receipt/' . $deptDetails->dept_code;
 
-    // Retain existing PDF if no new PDF is uploaded
-    $receiptPath = $existingReceipt->receipt_path ?? null;
-    $newReceiptPath = null;
+            if (!Storage::exists($folderPath)) {
+                Storage::makeDirectory($folderPath);
+            }
 
-    if ($request->hasFile('receipt_file')) {
-        $newReceiptPath = $request->file('receipt_file')
-            ->store('offline-receipts', 'local');
+            $file = $request->file($prefix . 'receipt_file');
 
-        $receiptPath = $newReceiptPath;
-    }
+            if (!$file->isValid()) {
+                throw new \Exception('Invalid cash receipt uploaded.');
+            }
 
-    try {
-        DB::table('offline_payment_details')->updateOrInsert(
-            ['reg_no' => $regNo],
+            $fileNameSplit = explode('/', $submitRequestDetails['reg_no']);
+            $suffix = $paymentType == 2 ? '_ADDL_CASH_RECEIPT.pdf' : '_CASH_RECEIPT.pdf';
+            $fileName = $fileNameSplit[3] . '_' . date('dmyHi') . $suffix;
+
+            $path = Storage::putFileAs($folderPath, $file, $fileName);
+
+            if (!$path) {
+                throw new \Exception('Cash receipt upload failed.');
+            }
+        }
+
+        $offlinePaymentData = [
+            'cash_receipt_no'       => $request->input($prefix . 'cash_receipt_no'),
+            'cash_receipt_date'     => \Carbon\Carbon::createFromFormat(
+                'd-m-Y',
+                $request->input($prefix . 'cash_receipt_date')
+            )->format('Y-m-d'),
+            'collected_by'          => $request->input($prefix . 'collected_by'),
+            'receipt_path'          => $path,
+            'receipt_name'          => $fileName,
+            'original_receipt_name' => $file ? $file->getClientOriginalName() : null,
+        ];
+
+        if ($amount !== null) {
+            $offlinePaymentData['amount'] = $amount;
+        }
+
+        OfflinePaymentDetails::updateOrCreate(
             [
-                'cash_receipt_no' => $validated['cash_receipt_no'],
-                'cash_receipt_date' => $cashReceiptDate,
-                'amount' => 10.00,
-                'receipt_path' => $receiptPath,
-                'updated_at' => now(),
-            ]
+                'reg_no'       => $submitRequestDetails['reg_no'],
+                'payment_type' => $paymentType,
+            ],
+            $offlinePaymentData
         );
-
-        // Delete previous PDF after successful replacement
-        if (
-            $newReceiptPath &&
-            $existingReceipt &&
-            $existingReceipt->receipt_path
-        ) {
-            \Illuminate\Support\Facades\Storage::disk('local')
-                ->delete($existingReceipt->receipt_path);
-        }
-
-    } catch (\Throwable $e) {
-
-        if ($newReceiptPath) {
-            \Illuminate\Support\Facades\Storage::disk('local')
-                ->delete($newReceiptPath);
-        }
-
-        throw $e;
     }
-}
 
 }

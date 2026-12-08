@@ -29,7 +29,7 @@
                     <h3 class="card-header">Disclaimer</h3>
                     <div class="card-body">
                         <p class="card-text">
-                            This Website is designed & developed by National Informatics Center, Goa and maintained by Department of Information and Publicity, Government of Goa.
+                            This Website is designed & developed by National Informatics Center, Goa and maintained by General Administration Department (GAD), Government of Goa.
                         </p>
                         <p class="card-text">
                             The contents of this website are for information purposes only, enabling public to have a quick and an easy access to information. We are taking every effort to provide accurate and updated information. However, it is likely that the details such as telephone numbers, name of the officer holding a post, etc may change prior to their updating in the web site. Hence, we do not assume any legal liability on the completeness, accuracy or usefulness of the contents provided in this web site.

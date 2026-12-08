@@ -180,7 +180,47 @@
                             </div>
                         </div>
                         <br>
-
+                        @if($submitRequest->payment_mode == 2)
+                        <div class="card">
+                            <h5 class="card-header">Offline Payment Details:</h5>
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th>Sr. No</th>
+                                        <th>Payment For</th>
+                                        <th>Registration No.</th>
+                                        <th>Cash Receipt Number</th>
+                                        <th>Receipt Date</th>
+                                        <th>Amount (Rs.)</th>
+                                        <th>Collected By</th>
+                                        <th>Cash Receipt</th>
+                                        <th>Recorded Date</th>
+                                    </tr>
+                                    @forelse($offlinePaymentDetails as $index => $offline)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
+                                        <td>{{ $offline->reg_no }}</td>
+                                        <td>{{ $offline->cash_receipt_no ?? '-' }}</td>
+                                        <td>{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
+                                        <td>{{ $offline->amount !== null ? '₹ ' . number_format($offline->amount, 2) : '-' }}</td>
+                                        <td>{{ $offline->collected_by ?? '-' }}</td>
+                                        <td>
+                                            @if($offline->receipt_path)
+                                                <a href="{{ '/storage/' . str_replace('public/', '', $offline->receipt_path) }}"
+                                                target="_blank" rel="noopener noreferrer">View Receipt</a>
+                                            @endif
+                                        </td>
+                                        <td>{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
+                                    </tr>
+                                    @empty
+                                    <tr><td colspan="9" class="text-center">No offline payment recorded yet</td></tr>
+                                    @endforelse
+                                </table>
+                            </div>
+                        </div>
+                        <br>
+                        @endif
                         @if(!$paymentDetails->isEmpty())
                         <div class="card">
                             <h5 class="card-header">Payment Details:</h5>

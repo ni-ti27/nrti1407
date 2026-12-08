@@ -454,7 +454,7 @@
                                             <br>
                                         </div> --}}
                                             {{-- <button type="button" id="paymentButton" class="btn btn-success">Proceed to Fee Payment</button> --}}
-                                        <button type="submit" name="send" value="" class="btn btn-success pay_btn">Proceed to Fee Payment</button>
+                                        <button type="submit" name="send" value="" class="btn btn-success pay_btn">Submit RTI Application</button>
                                     </div>
                                 </div>
                             </div>

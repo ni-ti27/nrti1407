@@ -28,9 +28,9 @@
                 <div class="card">
                     <div class="card-body">
                         <p class="card-text">
-                            The Department of Information and Publicity, Government of Goa, is a nodal agency for dissemination of information on policies and programmes of the government through print, electronic and traditional media. The Department plays a pivotal role in the promotion of schemes and policies that lead to a greater and better understanding between the Government and the people. It also works as a communication medium between the government and media and initiates measures to take the welfare schemes to the doorsteps of the people.
+                            The General Administration Department (GAD), Government of Goa, is a nodal agency for dissemination of information on policies and programmes of the government through print, electronic and traditional media. The Department plays a pivotal role in the promotion of schemes and policies that lead to a greater and better understanding between the Government and the people. It also works as a communication medium between the government and media and initiates measures to take the welfare schemes to the doorsteps of the people.
                         <p>
-                            The Department of Information and Publicity is headed by the Director, who is the Head of Department and assisted by the Joint Director of Information & Publicity, who is the Head of Office.</p>
+                            The General Administration Department (GAD) is headed by the Director, who is the Head of Department and assisted by the Joint Director of Information & Publicity, who is the Head of Office.</p>
                         <p>
                             There are two Information Officers in the department looking after advertisements, films, field publicity, etc. There is a sub-office of the Department at Margao, catering to the publicity needs of the Government in South Goa District.
                         </p>
@@ -55,7 +55,7 @@
                        </p>
                        <p>
                             RTI Support Email Id: @obfuscateEmail('support.rtionline@goa.gov.in') has been shared for user assistance. <br>
-                            <strong>Department of Information and Publicity, Panaji Goa</strong>
+                            <strong>General Administration Department (GAD), Secretariat, Goa</strong>
                        </p>
                     </div>
                 </div>

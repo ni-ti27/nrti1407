@@ -59,11 +59,18 @@
 
                             <div class="offline-payment-notice">
 
-                                <h5>Important Notice – Offline Payment</h5>
-
-                                <p>
-                                    As the Server Vulnerability Assessment (VA) is currently underway, the RTI application fee of Rs. 10/- will be collected by concerned Dept. in offline mode (via cash receipt) during acceptance/disposal of RTI application until further notice, in accordance with instructions from the General Administration Department (GAD).
-                                </p>
+                                <h5>Important Notice – Offline Application Payment</h5>
+                                 <p>
+                                    For Enabling Online eChallan Payments, the RTI Online Server technical upgradation
+                                    is underway to process the required Vulnerability Assessment (VA) Clearance.
+                             </p>
+                            <p>
+                                Therefore, in accordance with instructions from the General
+                                Administration Department (GAD), the RTI application fee of Rs. 10/-
+                                will be collected by the concerned Department in
+                                <strong>offline mode (via cash receipt)</strong> during
+                                acceptance/disposal of the RTI application until further notice.
+                            </p>
 
                             </div>
 

@@ -46,7 +46,7 @@ class UserRequestController extends Controller
     public function storePreForm(Request $request)
     {
         if ($request->has('skip')) {
-            return redirect()->route('submitreqform');
+            return redirect()->route('offline.notice');
         }
 
         $request->merge([
@@ -130,9 +130,9 @@ class UserRequestController extends Controller
         }
 
 
-        return redirect()
-            ->route('submitreqform')
-            ->with('success', 'Profile saved successfully');
+         return redirect()
+        ->route('offline.notice')
+        ->with('success', 'Profile saved successfully');
     }
 
     public function pendingList(Request $request)
@@ -1183,6 +1183,17 @@ class UserRequestController extends Controller
         $isInactive = !$pio || $pio->is_active == 0;
 
         return response()->json(['inactive' => $isInactive]);
+    }
+
+    // Application-fee notice (shown after profile Update/Skip)
+    public function applicationNotice()
+    {
+        session()->keep('success');
+
+        return view('UsersView.offline-notice', [
+            'type'    => 'application',
+            'nextUrl' => route('submitreqform'),
+        ]);
     }
 
 }

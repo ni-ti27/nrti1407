@@ -23,6 +23,7 @@ use App\Models\fa_uploaded_documents;
 use App\Models\Req_to_applicant;
 use App\Models\rti_application_actions;
 use App\Models\SA_Reply_To_Applicant;
+use App\Models\OfflinePaymentDetails;
 
 class PdfController extends Controller
 {
@@ -66,6 +67,10 @@ class PdfController extends Controller
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
         ->get();
 
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $submitRequest->reg_no)
+        ->orderBy('payment_type')
+        ->get();
+
         $reqestDisposeOf = Req_dispose_of::where('reg_no',$submitRequest->reg_no)->first();
         if($reqestDisposeOf != null)
         {
@@ -87,7 +92,8 @@ class PdfController extends Controller
             'paymentDetails' => $paymentDetails,
             'reqestDisposeOf' => $reqestDisposeOf,
             'submitReqId' => $submitReqId,
-            'requestToApplicant' => $requestToApplicant
+            'requestToApplicant' => $requestToApplicant,
+            'offlinePaymentDetails' => $offlinePaymentDetails
         ]);
 
         return $pdf->stream($submitRequest->id.'.pdf');
@@ -159,6 +165,10 @@ class PdfController extends Controller
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
         ->get();
 
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $faSubmitRequest->reg_no)
+        ->orderBy('payment_type')
+        ->get();
+
         $reqestDisposeOf = Req_dispose_of::where('reg_no',$faSubmitRequest->reg_no)->first();
 
         $pdf = PDF::loadView('PrintDetailFAPdf',[
@@ -170,6 +180,7 @@ class PdfController extends Controller
             'faDeptDetails' => $faDeptDetails,
             'filePaths' => $filePaths,
             'reqFilePath' => $reqFilePath,
+            'offlinePaymentDetails' => $offlinePaymentDetails
         ]);
 
         return $pdf->stream($faSubmitRequest->id.'.pdf');
@@ -253,6 +264,9 @@ class PdfController extends Controller
         ->select('payment__details.total_amt','payment__details.echallan_no','payment__details.created_at')
         ->get();
 
+        $offlinePaymentDetails = OfflinePaymentDetails::where('reg_no', $faSubmitRequest->reg_no)
+        ->orderBy('payment_type')
+        ->get();
         $reqestDisposeOf = Req_dispose_of::where('reg_no',$faSubmitRequest->reg_no)->first();
 
              // Department details
@@ -335,6 +349,7 @@ class PdfController extends Controller
             'saSubmitRequest' => $saSubmitRequest,
             'SA_Reply_To_Applicant' => $SA_Reply_To_Applicant,
             'saFiles' => $saFiles,
+            'offlinePaymentDetails' => $offlinePaymentDetails
         ]);
 
         return $pdf->stream($saSubmitRequest->id.'.pdf');

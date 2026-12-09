@@ -56,6 +56,8 @@ Route::put('/submiteditform/{id}', [userRequestController::class, 'editFormSubmi
 
 Route::get('/submitreqform',[userRequestController::class,'newForm'])->name('submitreqform');;
 Route::post('/submitreqform',[userRequestController::class,'newFormSubmit'])->name('validate.form');
+Route::get('/offline-payment-notice', [userRequestController::class, 'applicationNotice'])
+    ->name('offline.notice');
 
 Route::middleware(['throttle:captcha_refresh'])->group(function () {
     Route::get('/security-code/refresh', [CaptchaController::class, 'refresh'])->name('security.refresh');

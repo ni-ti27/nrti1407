@@ -38,7 +38,10 @@ class PaymentController extends Controller
             $regNo = $requestData['reg_no'];
                 // Offline payment handling
             if ($this->saveOfflinePaymentMode($requestData['reg_no'])) {
-                return view('Applicant.additional_payment_offline', compact('regNo'));
+                return view('UsersView.offline-notice', [
+                    'type'  => 'additional',
+                    'regNo' => $regNo,
+                ]);
             }
 
         }

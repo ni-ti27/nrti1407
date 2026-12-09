@@ -658,8 +658,8 @@
                                                     <br>
                                                     <br>
                                                     @if($showAppFeeOffline)
-                                                    <hr>
-                                                    <h4 class="d-block text-center">Offline Application Fee Details</h4>
+
+                                                    <h4 class="d-block text-center p-3">Offline Application Fee Details</h4>
                                                     <input type="hidden" id="has_app_offline" value="1">
                                                     <br>
                                                     <div class="row justify-content-center">
@@ -694,8 +694,8 @@
                                                     <br>
                                                     @endif
                                                     @if($showAddlOffline)
-                                                    <hr>
-                                                    <h4 class="d-block text-center">Offline Additional Payment Details</h4>
+
+                                                    <h4 class="d-block text-center p-3">Offline Additional Payment Details</h4>
                                                     <input type="hidden" id="has_addl_offline" value="1">
                                                     <br>
                                                     <div class="row justify-content-center">
@@ -734,7 +734,7 @@
                                                     </div>
                                                     <br>
                                                     @endif
-                                                    <h4 class="d-block text-center">Request Dispose of</h4>
+                                                    <h4 class="d-block text-center p-3">Request Dispose of</h4>
                                                     <br>
 
                                                     <div class="row justify-content-center">

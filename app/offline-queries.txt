@@ -1,0 +1,24 @@
+ALTER TABLE public.submit_requests
+ADD COLUMN payment_mode SMALLINT
+CHECK (payment_mode IN (0, 1, 2));
+
+
+CREATE TABLE offline_payment_details (
+    id                    bigserial PRIMARY KEY,
+    reg_no                varchar(100)  NOT NULL,
+    cash_receipt_no       varchar(100),
+    cash_receipt_date     date,
+    amount                numeric(10,2),
+    collected_by          varchar(150),
+    receipt_path          varchar(500),
+    receipt_name          varchar(255),
+    original_receipt_name varchar(255),
+    created_at            timestamp(0),
+    updated_at            timestamp(0),
+    payment_type          smallint NOT NULL DEFAULT 1  -- 1 = application fee, 2 = additional payment
+);
+
+ALTER TABLE offline_payment_details
+    ADD CONSTRAINT offline_payment_details_reg_no_fkey
+    FOREIGN KEY (reg_no)
+    REFERENCES public.submit_requests(reg_no);

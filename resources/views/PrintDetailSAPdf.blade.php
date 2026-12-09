@@ -337,7 +337,42 @@
         </table>
     </div>
     @endif
-
+    @if($submitRequest->payment_mode == 2)
+        <h2>Offline Payment Details:</h2>
+        <table class="table" style="font-size: 12px;">
+            <tr>
+                <th>Sr. No</th>
+                <th>Payment For</th>
+                <th>Cash Receipt Number</th>
+                <th>Receipt Date</th>
+                <th>Amount (Rs.)</th>
+                <th>Collected By</th>
+                <th>Cash Receipt</th>
+                <th>Recorded Date</th>
+            </tr>
+            @forelse($offlinePaymentDetails as $index => $offline)
+            <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
+                <td>{{ $offline->cash_receipt_no ?? '-' }}</td>
+                <td>{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
+                <td>{{ $offline->amount !== null ? 'Rs. ' . number_format($offline->amount, 2) : '-' }}</td>
+                <td>{{ $offline->collected_by ?? '-' }}</td>
+                <td>
+                    @if($offline->receipt_path)
+                        <a href="{{ asset('storage/' . str_replace('public/', '', $offline->receipt_path)) }}"
+                           target="_blank">View Receipt</a>
+                    @else
+                        -
+                    @endif
+                </td>
+                <td>{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
+            </tr>
+            @empty
+            <tr><td colspan="8" style="text-align:center;">No offline payment recorded yet</td></tr>
+            @endforelse
+        </table>
+    @endif
     @if($reqestDisposeOf != null)
     <div class="page-break"></div>
     <div class="section clearfix">

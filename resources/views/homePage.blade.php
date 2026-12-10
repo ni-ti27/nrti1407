@@ -21,6 +21,27 @@
         /* border-top:none; */
         margin-top:0 !important;
     }
+
+.notice-ticker {
+    background-color: #fff3cd;
+    border: 1px solid #f0b429;
+    border-left: 6px solid #b8860b;
+    border-radius: 0.25rem;
+    padding: 8px 20px;
+}
+
+.notice-ticker .ticker-text {
+    display: block;
+    font-weight: 600;
+    color: #000;
+    line-height: 1.4;
+}
+
+
+@keyframes tickerMove {
+    from { transform: translateX(100vw); }
+    to   { transform: translateX(-100%); }
+}
 </style>
 <body>
     @include('UsersView.header')
@@ -35,8 +56,17 @@
     <div class="container mt-5" style="border:none; margin-top:0 !important">
 
         <div class="row justify-content-center">
-            <div class="col-md-10" style="margin: 20px 20px">
-
+            <div class="col-md-12" style="margin: 20px 20px">
+                <div class="row justify-content-center">
+                    <div class="col-md-12 col-12">
+                        <div class="notice-ticker">
+                            <span class="ticker-text">
+                                As Server technical upgradation is under way, RTI Application Submission has been enabled with Fee payment of Rs. 10/- in offline mode (via cash receipt).
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <br>
                 <div class="row justify-content-center">
                     <div class="col-md-12 col-12">
                         <div class="card">

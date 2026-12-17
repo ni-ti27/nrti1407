@@ -60,18 +60,22 @@
                             <div class="offline-payment-notice">
 
                                 <h5>Important Notice – Offline Application Payment</h5>
-                                 <p>
+                                <p>
                                     For Enabling Online eChallan Payments, the RTI Online Server technical upgradation
                                     is underway to process the required Vulnerability Assessment (VA) Clearance.
-                             </p>
-                            <p>
-                                Therefore, in accordance with instructions from the General
-                                Administration Department (GAD), the RTI application fee of Rs. 10/-
-                                will be collected by the concerned Department in
-                                <strong>offline mode (via cash receipt)</strong> during
-                                acceptance/disposal of the RTI application until further notice.
-                            </p>
+                                </p>
+                                <p>
+                                    Therefore, in accordance with instruction from the General Administration Department (GAD),
+                                    the RTI application fee of Rs 10/- will be collected by the concerned Department in offline mode
+                                    <strong>(via cash against proper receipt or by demand draft or by bankers cheque) payable to
+                                    concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
+                                    and Cost) Rules, 2006)</strong> during acceptance of the RTI application until further notice.
 
+                                </p>
+                                <p>
+                                    Hence, the application will be processed only upon receipt of application fees by the concerned
+                                    Department.
+                                </p>
                             </div>
 
                         @endif

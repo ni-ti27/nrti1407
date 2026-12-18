@@ -32,7 +32,7 @@ class PaymentController extends Controller
     }
     public function initiatePayment(Request $request)
     {
-        $requestData = json_decode($request['reg_no_details'],true);
+        /*$requestData = json_decode($request['reg_no_details'],true);
         if($requestData != null)
         {
             $regNo = $requestData['reg_no'];
@@ -44,7 +44,7 @@ class PaymentController extends Controller
                 ]);
             }
 
-        }
+        }*/
         $reg_no = null;
         $payableAmount = null;
         $echallanNumber = null;

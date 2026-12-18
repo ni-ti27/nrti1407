@@ -16,7 +16,7 @@ use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\ReportsController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\PageHitController;
-
+use App\Http\Controllers\PaymentOptionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,7 +45,19 @@ Route::get('/test-500', function () {
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware('checkSessionValues')->group(function () {
+    Route::get('/rti/payment/receipt', [PaymentOptionController::class, 'receiptForm'])
+    ->name('rti.payment.receipt');
+Route::post('/rti/payment/receipt', [PaymentOptionController::class, 'receiptSubmit'])
+    ->name('rti.payment.receipt.submit');
+// Put these inside the same middleware group as your other logged-in applicant pages
+Route::get('/payment-options/{id}', [PaymentOptionController::class, 'show'])
+    ->whereNumber('id')->name('payment.options');
 
+Route::post('/payment-options/choose', [PaymentOptionController::class, 'choose'])
+    ->name('payment.choose');
+
+Route::post('/payment-options/echallan', [PaymentOptionController::class, 'saveEchallan'])
+    ->name('payment.echallan');
 // First form
 Route::get('/profile', [userRequestController::class, 'preForm'])->name('profile');
 Route::post('/profile', [userRequestController::class, 'storePreForm'])->name('store-profile');

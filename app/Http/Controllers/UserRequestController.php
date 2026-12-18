@@ -890,6 +890,416 @@ class UserRequestController extends Controller
         if($formData['phone_no']== '')
         {
             $formData['phone_no'] = 0000000;
+        }public function newFormSubmit(Request $request)
+    {
+        // 1. Honeypot Check
+        if ($request->filled('middle_name')) {
+            \Log::info("Bot caught by honeypot: " . $request->ip());
+            return back()->with('success', 'Form submitted successfully!');
+        }
+
+        $validator = Validator::make($request->all(), [
+            //'g-recaptcha-response' => [new ReCaptcha()],
+            'applied_dept' => 'required',
+            'applied_subdept' => 'required',
+            'applied_office' => 'required',
+            'name' => 'required|regex:/^[a-zA-Z\s]+$/',
+            'gender' => 'required',
+            'address_line1' => 'required|max:50',
+            'address_line2' => 'required|max:50',
+            'address_line3' => 'required|max:50',
+            'pincode' => 'required|numeric|digits:6',
+            'country' => 'required',
+            'state' => 'required',
+            'district' => 'required',
+            'taluka' => 'required',
+            'village' => 'required',
+            'mobile_no' => 'required|regex:/^([0-9\s\-\+\(\)]*)$/|min:10|max:10',
+            'email_id' => 'required|email',
+            'edu_status' => 'required',
+            'qualification' => 'required_if:edu_status,educated',
+            'origin_country' => 'required',
+            'is_bpl' => 'required',
+            'request_text' => 'string|max:3000',
+            'document' => 'nullable|file|max:5120|mimetypes:application/pdf',
+            'captcha' => ['required', new CaptchaValid],
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $address_line1 = $request->input('address_line1');
+            $address_line2 = $request->input('address_line2');
+            $address_line3 = $request->input('address_line3');
+
+            $total_length = strlen($address_line1)
+                + strlen($address_line2)
+                + strlen($address_line3);
+
+            if ($total_length > 90) {
+                if (!$validator->errors()->has('address_length_error')) {
+                    $validator->errors()->add(
+                        'address_length_error',
+                        'The total length of the address fields should not exceed 90 characters.'
+                    );
+                }
+            }
+        });
+
+        // Check if validation fails
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $formData = $request->all();
+
+        $actionChange = null;
+        $submitRequestObj = new SubmitRequest();
+
+        $deptCode = $submitRequestObj->createDeptCode(
+            $formData['applied_dept'],
+            $formData['applied_subdept'],
+            $formData['applied_office']
+        );
+
+        $deptDetails = DepartmentNew::where('dept_code', $formData['applied_dept'])
+            ->where('office_code', $formData['applied_subdept'])
+            ->where('suboffice_code', $formData['applied_office'])
+            ->first();
+
+        $date = Carbon::now();
+        $dateString = $date->format('dmy');
+
+        if ($request->hasFile('document')) {
+
+            $folderPath = 'public/New_Request_Documents/' . $deptDetails->dept_code;
+
+            if (!Storage::exists($folderPath)) {
+                Storage::makeDirectory($folderPath);
+            }
+
+            $file = $request->file('document');
+            $originalFileName = $file->getClientOriginalName();
+
+            $lastInsertedId = SubmitRequest::orderBy('id', 'desc')->first();
+            $currentId = is_null($lastInsertedId) ? 1 : $lastInsertedId->id + 1;
+
+            $fileName = $deptDetails->dept_code . '_' . $dateString . '_' . $currentId . '.' . $file->getClientOriginalExtension();
+
+            $path = Storage::putFileAs(
+                $folderPath,
+                $file,
+                $fileName
+            );
+
+            $formData['document'] = $path;
+            $formData['document_name'] = $fileName;
+            $formData['document_path'] = $path;
+            $formData['document_name_original'] = $originalFileName;
+
+        } else {
+
+            $lastInsertedId = SubmitRequest::orderBy('id', 'desc')->first();
+            $currentId = is_null($lastInsertedId) ? 1 : $lastInsertedId->id + 1;
+        }
+
+        $formData['country'] = 1;
+        $formData['origin_country'] = 1;
+
+        if ($formData['edu_status'] == 'educated') {
+
+            $formData['edu_status'] = 1;
+
+            if ($request['qualification'] == null) {
+                $formData['qualification'] = 0;
+            }
+
+        } else {
+
+            $formData['edu_status'] = 0;
+            $formData['qualification'] = 0;
+        }
+
+        if ($formData['is_bpl'] == 'yes') {
+
+            $formData['is_bpl'] = 1;
+            $actionChange = 'RTI APPLICATION SUBMITTED';
+
+        } else {
+
+            $actionChange = 'NEW ENTRY CREATED; PLEASE VERIFY AND UPDATE/PAY RTI FEES';
+            $formData['is_bpl'] = 0;
+            $formData['card_no'] = 0;
+            $formData['issued_year'] = 0000;
+            $formData['issuing_authority'] = 'NA';
+        }
+
+        if ($formData['phone_no'] == '') {
+            $formData['phone_no'] = 0000000;
+        }
+
+        $formData['dept_id'] = $deptCode;
+
+        $submitReqData = new SubmitRequest();
+
+        $regNo = $currentId;
+        $formData['reg_no'] = $regNo;
+
+        $fillableFields = $submitReqData->getFillable();
+        $dataToInsert = array_intersect_key($formData, array_flip($fillableFields));
+        $dataToInsert['dept_id'] = $deptCode;
+
+        $submissionId = SubmitRequest::create($formData);
+
+        $ipAddress = $request->ip();
+
+        $deptDataNodal = dept_officers_master::where('dept_code', $deptDetails->dept_code)->get();
+        $deptData = dept_officers_master::where('dept_id', $deptCode)->get();
+
+        $nodalData = $deptDataNodal->where('role', 1)->first();
+        $pioData = $deptData->where('role', 2)->first();
+        $apioData = $deptData->where('role', 3)->first();
+        $firstAppletData = $deptData->where('role', 4)->first();
+
+        $assignedOfficer2 = is_null($pioData) ? $apioData : $pioData;
+
+        $actionDetailsData = [
+            'reg_no' => $formData['reg_no'],
+            'status_id' => 1,
+            'assigned_off1' => $nodalData ? $nodalData->id : null,
+            'assigned_off2' => $assignedOfficer2->id,
+            'updated_by' => 8,
+            'ip_address' => $ipAddress,
+            'mac_address' => 'N/A',
+        ];
+
+        $actionDetailsId = action_details::create($actionDetailsData);
+
+        $historyData = [
+            'reg_no' => $formData['reg_no'],
+            'changes' => $actionChange,
+            'history_field' => json_encode($dataToInsert),
+            'action_details_id' => $actionDetailsId->id,
+            'current_dept_id' => $deptCode,
+        ];
+
+        application_history::create($historyData);
+
+        $applicantRegData = [
+            'dept_id' => $deptCode,
+            'reg_no' => $regNo,
+            'regmobile_no' => session('mobile_no'),
+            'email_id' => $formData['email_id'],
+        ];
+
+        RtiApplicantRegdata::create($applicantRegData);
+
+        Session::put('data', $submissionId);
+
+        // Temporary offline payment arrangement
+        // 0 = No payment (BPL)
+        // 1 = Online payment
+        // 2 = Offline payment
+
+        if ($submissionId->is_bpl == 0) {
+
+            // Non-BPL user: assign offline payment mode
+            $submissionId->payment_mode = 2;
+            $submissionId->save();
+
+        }
+
+        // Continue with the existing registration process
+        // for both BPL and non-BPL users
+
+        $departmentInfo = Rti_Dept_Id::where('dept_id', $deptCode)->first();
+            if ($submissionId) {
+                if ($departmentInfo) {
+                    $nextSequenceValue = DB::select("SELECT NEXTVAL('main_id')")[0]->nextval;
+
+                    $newRegNumber = $submissionId->genRegNumber($departmentInfo->pubauthcode, date('m').date('y'), $nextSequenceValue);
+
+                    $submissionId->update([
+                        'reg_no' => $newRegNumber,
+                        'payment_details' => 'Success'
+                    ]);
+
+                    $rtiApplicantRegDataUpdate = RtiApplicantRegdata::where('reg_no', $regNo)->update(['reg_no' => $newRegNumber]);
+
+                    $actionDetailsData = action_details::where('reg_no', $submissionId->id)->first();
+                    if ($actionDetailsData) {
+                        $actionDetailsData->reg_no = $newRegNumber;
+                        $actionDetailsData->save();
+                    }
+
+                    $applicationHistoryData = application_history::where('reg_no', $submissionId->id)->first();
+                    if($applicationHistoryData)
+                    {
+                        $applicationHistoryData->reg_no = $newRegNumber;
+                        $applicationHistoryData->save();
+                    }
+
+                    // sms for PIO
+                    $roleName = null;
+                    if($assignedOfficer2->role == 2)
+                        $roleName = 'PIO';
+                    else if($assignedOfficer2->role == 3)
+                        $roleName = 'APIO';
+
+                    $var1 ="Sir/Madam";
+                    $var2 = "New Request";
+                    $var3 = "been received and assigned against your ".$roleName." ID";
+
+                    $pioMsg = "Dear ".$var1.", RTI ".$var2." registration number ".$newRegNumber." has ".$var3." - Dept. of Information and Publicity";
+                    $this->_sendSms($assignedOfficer2->mobile_no,$pioMsg);
+
+                    // sms for applicant
+                    $msg = "Your RTI New Request has been filed vide registration number ".$newRegNumber." - Dept. of Information and Publicity";
+                    $this->_sendSms($formData['mobile_no'],$msg);
+                }
+            }
+
+        return view('successFiling', compact(
+            'submissionId',
+            'newRegNumber',
+            'departmentInfo'
+        ));
+    }
+
+    /*public function newFormSubmit(Request $request)
+    {
+        if($request->is_bpl == 'no')
+        {
+            return back()->with('Warning', 'The Echallan payment gateway is currently unavailable due to scheduled migration. Please try again later. We regret the inconvenience.');
+        }
+        // 1. Honeypot Check
+        if ($request->filled('middle_name')) {
+            // Log the bot attempt if you want
+            \Log::info("Bot caught by honeypot: " . $request->ip());
+
+            // Return success so the bot thinks it won, but don't save anything
+            return back()->with('success', 'Form submitted successfully!');
+        }
+
+        $validator = Validator::make($request->all(), [
+        //'g-recaptcha-response' => [new ReCaptcha()],
+        'applied_dept' => 'required',
+        'applied_subdept' => 'required',
+        'applied_office' => 'required',
+        'name' => 'required|regex:/^[a-zA-Z\s]+$/',
+        'gender' => 'required',
+        'address_line1' => 'required|max:50',
+        'address_line2' => 'required|max:50',
+        'address_line3' => 'required|max:50',
+        'pincode' => 'required|numeric|digits:6',
+        'country' => 'required',
+        'state' => 'required',
+        'district' => 'required',
+        'taluka' => 'required',
+        'village' => 'required',
+        'mobile_no' => 'required|regex:/^([0-9\s\-\+\(\)]*)$/|min:10|max:10',
+        'email_id' => 'required|email',
+        'edu_status' => 'required',
+        'qualification' => 'required_if:edu_status,educated',
+        'origin_country' => 'required',
+        'is_bpl' => 'required',
+        'request_text' => 'string|max:3000',
+        'document' => 'nullable|file|max:5120|mimetypes:application/pdf', // Optional file, max 5 MB, only PDF
+        'captcha'   => ['required', new CaptchaValid],
+    ]);
+
+    $validator->after(function ($validator) use ($request) {
+            // Get the values of address fields
+            $address_line1 = $request->input('address_line1');
+            $address_line2 = $request->input('address_line2');
+            $address_line3 = $request->input('address_line3');
+
+            // Calculate the total length of the address fields
+            $total_length = strlen($address_line1) + strlen($address_line2) + strlen($address_line3);
+
+            // If the total length exceeds 90 characters, add a custom error
+            if ($total_length > 90) {
+                // Only add this error once
+                if (!$validator->errors()->has('address_length_error')) {
+                    $validator->errors()->add('address_length_error', 'The total length of the address fields should not exceed 90 characters.');
+                }
+            }
+    });
+
+    // Check if the validation fails
+    if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+    }
+
+        $formData = $request->all();
+
+        $actionChange = null;
+        $submitRequestObj = new SubmitRequest();
+        $deptCode = $submitRequestObj->createDeptCode($formData['applied_dept'],$formData['applied_subdept'],$formData['applied_office']);
+        $deptDetails = DepartmentNew::where('dept_code',$formData['applied_dept'])
+        ->where('office_code', $formData['applied_subdept'])
+        ->where('suboffice_code' , $formData['applied_office'])
+        ->first();
+
+        $date = Carbon::now();
+        $dateString = $date->format('dmy');
+
+        // dump($formData);
+        if ($request->hasFile('document')) {
+            $folderPath = 'public/New_Request_Documents/' .  $deptDetails->dept_code;
+            if (!Storage::exists($folderPath)) {
+                Storage::makeDirectory($folderPath);
+            }
+
+            $file = $request->file('document');
+            $originalFileName = $file->getClientOriginalName();
+            $lastInsertedId = SubmitRequest::orderBy('id', 'desc')->first();
+
+            $currentId = is_null($lastInsertedId) ? 1 : $lastInsertedId->id + 1;
+            $fileName = $deptDetails->dept_code .'_'. $dateString .'_'.$currentId.'.'. $file->getClientOriginalExtension();
+
+            $path = Storage::putFileAs(
+                $folderPath, $file, $fileName
+            );
+
+            $formData['document'] = $path;
+            $formData['document_name'] = $fileName;
+            $formData['document_path'] = $path;
+            $formData['document_name_original'] = $originalFileName;
+        } else {
+            $lastInsertedId = SubmitRequest::orderBy('id', 'desc')->first();
+            $currentId = is_null($lastInsertedId) ? 1 : $lastInsertedId->id + 1;
+        }
+
+        $formData['country'] = 1;
+        $formData['origin_country'] = 1;
+        if($formData['edu_status'] == 'educated')
+        {
+            $formData['edu_status'] = 1;
+            if($request['qualification'] == null)
+                $formData['qualification'] = 0;
+        }
+        else
+        {
+            $formData['edu_status'] = 0;
+            $formData['qualification'] = 0;
+        }
+
+        if($formData['is_bpl'] == 'yes')
+        {
+            $formData['is_bpl'] = 1;
+            $actionChange = 'RTI APPLICATION SUBMITTED';
+        }
+        else
+        {
+            $actionChange = 'NEW ENTRY CREATED; PLEASE VERIFY AND UPDATE/PAY RTI FEES';
+            $formData['is_bpl'] = 0;
+            $formData['card_no'] = 0;
+            $formData['issued_year'] = 0000;
+            $formData['issuing_authority'] = 'NA';
+        }
+
+        if($formData['phone_no']== '')
+        {
+            $formData['phone_no'] = 0000000;
         }
         $formData['dept_id'] = $deptCode;
 

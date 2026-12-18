@@ -45,6 +45,9 @@ Route::get('/test-500', function () {
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware('checkSessionValues')->group(function () {
+
+Route::get('/rti/{id}/success', [PaymentOptionController::class, 'success'])->name('rti.success');
+Route::get('/rti/{id}/fee',     [PaymentOptionController::class, 'fee'])->name('rti.fee');
     Route::get('/rti/payment/receipt', [PaymentOptionController::class, 'receiptForm'])
     ->name('rti.payment.receipt');
 Route::post('/rti/payment/receipt', [PaymentOptionController::class, 'receiptSubmit'])

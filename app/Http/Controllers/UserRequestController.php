@@ -747,11 +747,13 @@ class UserRequestController extends Controller
                 }
             }
 
-        return view('successFiling', compact(
+       /* return view('successFiling', compact(
             'submissionId',
             'newRegNumber',
             'departmentInfo'
-        ));
+        ));*/
+        // NEW
+return redirect()->route('rti.success', $submissionId->id);
     }
 
     /*public function newFormSubmit(Request $request)

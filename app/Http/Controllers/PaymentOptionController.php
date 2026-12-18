@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Models\Rti_Dept_Id;
 
 class PaymentOptionController extends Controller
 {
@@ -172,4 +173,25 @@ class PaymentOptionController extends Controller
     {
         return view('receiptDone', ['regNo' => $request->input('reg_no')]);
     }
+
+    public function success($id)
+{
+    $submissionId   = $this->ownedRequest(SubmitRequest::findOrFail($id)->reg_no);
+    $departmentInfo = Rti_Dept_Id::where('dept_id', $submissionId->dept_id)->first();
+
+    return view('rti.success_step1', compact('submissionId', 'departmentInfo'));
+}
+
+public function fee($id)
+{
+    $submissionId = $this->ownedRequest(SubmitRequest::findOrFail($id)->reg_no);
+
+    if ($submissionId->is_bpl == 1) {
+        return redirect('/')->with('success', 'No fee is payable for BPL applicants.');
+    }
+
+    $departmentInfo = Rti_Dept_Id::where('dept_id', $submissionId->dept_id)->first();
+
+    return view('rti.success_step2', compact('submissionId', 'departmentInfo'));
+}
 }

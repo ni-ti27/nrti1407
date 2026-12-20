@@ -9602,3 +9602,329 @@ a.dbim-fa-btn--outline:focus {
     display: none;
   }
 }
+/* ============================================================
+   110. HOME PAGE: CENTRED MeitY-STYLE CONTAINER + PROFESSIONAL BANDS
+   APPEND AT THE VERY END of public/css/dbim.css (after section 109).
+   Changes the look of the home page only; header and footer keep their
+   design, they only share the same centred container width.
+   Existing variables only. No shadows beyond a faint card edge.
+
+   Contrast, light theme:
+     #FFFFFF on #162F6A 12.8:1 | #FFFFFF on #214AAB 8.0:1 (hero, steps)
+     #162F6A on #FFFFFF 12.7:1 | #150202 on #FFFFFF 20:1 (cards)
+     #162F6A on #D2DFFF 9.6:1 (icon tiles, chips)
+   Contrast, high-contrast theme:
+     #FFFF00 on #0B0C0E 18.2:1 | #FFFF00 on #23232A 14.5:1 | #000 on #FFFF00 19.6:1
+   ============================================================ */
+
+/* ---- 1. One container for header, nav, footer and the home page ----
+   Under 1320px it falls back to the normal side space; above it the
+   content stays centred and the extra width goes to the edges. */
+:root {
+  --dbim-container: 82.5rem; /* 1320px, as MeitY / Bootstrap xxl */
+  --dbim-gutter: max(
+    clamp(1.5rem, 5.9vw, 7rem),
+    calc((100% - var(--dbim-container)) / 2)
+  );
+}
+.dbim-header .container,
+.dbim-header .container-fluid,
+.footerbox .container,
+.footerbox .container-fluid {
+  padding-right: var(--dbim-gutter) !important;
+  padding-left: var(--dbim-gutter) !important;
+}
+.dbim-header .container .container,
+.dbim-header .container .container-fluid,
+.dbim-header .container-fluid .container,
+.dbim-header .container-fluid .container-fluid,
+.footerbox .container .container,
+.footerbox .container-fluid .container {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+.dbim-home-wrap,
+.dbim-home-notice__inner {
+  padding-right: var(--dbim-gutter);
+  padding-left: var(--dbim-gutter);
+}
+
+/* ---- 2. Announcement bar: slimmer, softer ---- */
+.dbim-home-notice {
+  background: var(--dbim-azureish-white-bg); /* #D2DFFF */
+  border-bottom: 1px solid var(--dbim-azureish-white);
+}
+.dbim-home-notice__label,
+.dbim-home-notice__btn {
+  color: var(--dbim-key); /* 9.6:1 on #D2DFFF */
+}
+.dbim-home-notice__text {
+  color: var(--dbim-deep-earthy-brown); /* 15.4:1 on #D2DFFF */
+  font-size: var(--dbim-fs-p2);
+}
+.dbim-home-notice__btn:hover {
+  background: var(--dbim-inclusive-white);
+}
+
+/* ---- 3. Hero: Blue-group gradient, white text, content kept compact ---- */
+.dbim-home-hero {
+  padding: 3.5rem 0;
+  background: linear-gradient(
+    90deg,
+    var(--dbim-wintergreen-dream) 0%,
+    var(--dbim-powder-blue) 100%
+  );
+  border-bottom: 0;
+  color: #fff;
+}
+@media (max-width: 575.98px) {
+  .dbim-home-hero {
+    padding: 2rem 0;
+  }
+}
+.dbim-home-hero__grid {
+  align-items: center;
+}
+@media (min-width: 992px) {
+  .dbim-home-hero__grid {
+    grid-template-columns: 15rem minmax(0, 46rem); /* photo | text, no stretching */
+    justify-content: start;
+    gap: 3.5rem;
+  }
+}
+.dbim-home-person__photo {
+  width: 200px;
+  height: 200px;
+  border: 5px solid #fff;
+}
+.dbim-home-person__caption,
+.dbim-home-person__name,
+.dbim-home-hero .dbim-home-title,
+.dbim-home-hero .dbim-home-lead p {
+  color: #fff; /* 8.0:1 on #214AAB, 12.8:1 on #162F6A */
+}
+.dbim-home-hero .dbim-home-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.875rem;
+  position: relative;
+  font-size: var(--dbim-fs-h1);
+}
+.dbim-home-hero .dbim-home-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dbim-azureish-white);
+}
+.dbim-home-hero .dbim-home-lead p {
+  font-size: var(--dbim-fs-p1);
+  max-width: 62ch;
+}
+.dbim-home-hero .dbim-home-btn {
+  margin-top: 0.75rem;
+  background: #fff;
+  border-color: #fff;
+  color: var(--dbim-wintergreen-dream); /* 12.8:1 on white */
+}
+.dbim-home-hero .dbim-home-btn:hover {
+  background: var(--dbim-azureish-white-bg);
+  border-color: var(--dbim-azureish-white-bg);
+  color: var(--dbim-wintergreen-dream);
+}
+.dbim-home-hero .dbim-home-btn:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---- 4. Section headings: accent bar like the footer headings ---- */
+.dbim-home-section .dbim-home-title,
+.dbim-home-panel__head {
+  position: relative;
+}
+.dbim-home-section .dbim-home-title {
+  margin-bottom: 1.75rem;
+}
+
+/* ---- 5. Payment options + Instructions: tidy white band ---- */
+.dbim-home-info {
+  padding: 3rem 0;
+  background: var(--dbim-inclusive-white);
+}
+.dbim-home-panel__title {
+  font-size: var(--dbim-fs-h2);
+}
+.dbim-home-panel__text {
+  max-width: 52ch;
+}
+
+/* ---- 6. Online Services: three equal cards instead of wide rows ---- */
+.dbim-home-services {
+  padding: 3.5rem 0;
+  background: var(--dbim-linen);
+  border-top: 1px solid var(--dbim-grey-01);
+  border-bottom: 1px solid var(--dbim-grey-01);
+}
+.dbim-home-list {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.dbim-home-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--dbim-inclusive-white);
+  border: 1px solid var(--dbim-azureish-white);
+  border-top: 4px solid var(--dbim-powder-blue); /* 8.0:1 on white */
+  border-radius: 4px;
+}
+.dbim-home-row + .dbim-home-row {
+  border-top: 4px solid var(--dbim-powder-blue);
+}
+.dbim-home-row__body {
+  flex: 1 1 auto;
+  flex-basis: auto;
+  width: 100%;
+}
+.dbim-home-row__title {
+  margin-bottom: 0.5rem;
+}
+.dbim-home-row .dbim-home-btn,
+.dbim-home-row .dbim-home-btn {
+  margin: 0;
+  margin-top: auto; /* button always on the card's bottom edge */
+  width: 100%;
+  justify-content: space-between;
+  background: var(--dbim-azureish-white-bg);
+  border-color: var(--dbim-azureish-white-bg);
+  color: var(--dbim-wintergreen-dream); /* 9.6:1 */
+}
+.dbim-home-row .dbim-home-btn:hover {
+  background: var(--dbim-azureish-white);
+  border-color: var(--dbim-azureish-white);
+}
+
+/* ---- 7. How it works: softer boxes, accent on top ---- */
+.dbim-home-how {
+  padding: 3.5rem 0;
+  background: var(--dbim-inclusive-white);
+}
+.dbim-home-steps li {
+  border: 1px solid var(--dbim-azureish-white);
+  border-top: 4px solid var(--dbim-wintergreen-dream);
+  border-radius: 4px;
+}
+.dbim-home-steps strong {
+  font-size: var(--dbim-fs-h3);
+  line-height: 1.4;
+}
+
+@media (max-width: 575.98px) {
+  .dbim-home-services,
+  .dbim-home-how,
+  .dbim-home-info {
+    padding: 2rem 0;
+  }
+}
+
+/* ============================================================
+   HIGH-CONTRAST THEME (yellow on near-black)
+   ============================================================ */
+[data-theme="dark"] .dbim-home-notice {
+  background: var(--dbim-linen);
+  border-bottom-color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-hero {
+  background: var(--dbim-linen); /* #23232A */
+  border-bottom: 1px solid var(--dbim-key);
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-person__caption,
+[data-theme="dark"] .dbim-home-person__name,
+[data-theme="dark"] .dbim-home-hero .dbim-home-title,
+[data-theme="dark"] .dbim-home-hero .dbim-home-lead p {
+  color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-hero .dbim-home-title::after {
+  background: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-hero .dbim-home-btn,
+[data-theme="dark"] .dbim-home-hero .dbim-home-btn:hover {
+  background: var(--dbim-key);
+  border-color: var(--dbim-key);
+  color: #000;
+}
+[data-theme="dark"] .dbim-home-hero .dbim-home-btn:focus-visible {
+  outline-color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-row {
+  background: var(--dbim-inclusive-white);
+  border-color: var(--dbim-key);
+}
+[data-theme="dark"] .dbim-home-row .dbim-home-btn,
+[data-theme="dark"] .dbim-home-row .dbim-home-btn:hover {
+  background: var(--dbim-key);
+  border-color: var(--dbim-key);
+  color: #000;
+}
+[data-theme="dark"] .dbim-home-steps li {
+  border-color: var(--dbim-key);
+}
+
+/* ---- Windows forced colours ---- */
+@media (forced-colors: active) {
+  .dbim-home-hero {
+    border-bottom: 2px solid CanvasText;
+  }
+  .dbim-home-row,
+  .dbim-home-steps li {
+    border: 2px solid CanvasText;
+  }
+}
+
+/* ---- Print ---- */
+@media print {
+  .dbim-home-hero {
+    background: none;
+    color: #000;
+  }
+  .dbim-home-hero .dbim-home-title,
+  .dbim-home-hero .dbim-home-lead p,
+  .dbim-home-person__caption,
+  .dbim-home-person__name {
+    color: #000;
+  }
+}
+/* 112. Header + footer fixes for the updated blades */
+
+/* Social icons follow the text colour in every theme and on hover */
+.sociala svg path {
+  fill: currentColor;
+}
+
+/* Logged-in applicant menu has 9 items: slightly smaller text so it stays on one row */
+@media (min-width: 992px) and (max-width: 1249.98px) {
+  .dbim-header:not(.dbim-header--officer) .dbim-header__nav .nav-link {
+    font-size: var(--dbim-fs-p2);
+  }
+}
+
+/* Brand is now a link: keep title colours and no underline */
+a.dbim-header__brand,
+a.dbim-header__brand:hover,
+a.dbim-header__brand:focus {
+  text-decoration: none;
+}
+a.dbim-header__brand:focus-visible {
+  outline: 3px solid var(--dbim-focus-ring);
+  outline-offset: 3px;
+}

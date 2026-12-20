@@ -14,7 +14,6 @@
         || request()->routeIs('pending-records-list*');
 @endphp
 <div class="dbim-home">
-
     {{-- 0. ANNOUNCEMENTS (grey bar, moving text with Pause / Play) --}}
     <section class="dbim-home-notice" id="dbimTicker" aria-label="Announcements">
         <div class="dbim-home-notice__inner">

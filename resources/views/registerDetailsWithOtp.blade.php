@@ -12,9 +12,11 @@
 
 @section('content')
 @php
-    $manual     = '../Applicant_Module_User_Manual.pdf';
-    $privacy    = '#';          // route('privacy')
-    $otpMinutes = null;         // e.g. 5. null = sentence hidden
+    // User manual: the PDF must be in public/ (change the path if it lives elsewhere)
+    $manual     = asset('Applicant_Module_User_Manual.pdf');
+    $privacy    = url('/Policy');
+    // SET the real OTP validity from your SMS gateway, e.g. 5. null = sentence hidden
+    $otpMinutes = null;
     $timedOut   = request()->query('reason') === 'timeout';
     // server error key => field id (unknown keys link to the first field)
     $fieldIds = ['username' => 'username', 'email_id' => 'email_id',
@@ -153,7 +155,7 @@
                         <x-captcha/>
 
                         <div class="dbim-lo-actions dbim-lo-actions--end">
-                            <button type="submit" id="loginButton" class="dbim-fa-btn" title="Login">
+                            <button type="submit" id="loginButton" class="dbim-fa-btn">
                                 Login
                             </button>
                         </div>
@@ -256,12 +258,17 @@
         lock('Logging in…');
     });
 
-    /* Send OTP: same form, flagged sendOtp=true */
+    /* Send OTP: same form, flagged sendOtp=true (one hidden input, reused) */
+    var otpFlag = null;
     sendBtn.addEventListener('click', function () {
         if (!validate('otp')) { return; }
-        var flag = document.createElement('input');
-        flag.type = 'hidden'; flag.name = 'sendOtp'; flag.value = 'true';
-        form.appendChild(flag);
+        if (!otpFlag) {
+            otpFlag = document.createElement('input');
+            otpFlag.type = 'hidden';
+            otpFlag.name = 'sendOtp';
+            otpFlag.value = 'true';
+            form.appendChild(otpFlag);
+        }
         lock('Sending OTP…');
         form.submit();
     });
@@ -274,11 +281,22 @@
             if (busy) { busy.textContent = text + ' Please wait.'; }
         }, 0);
     }
-    /* Back button (bfcache) must not leave the buttons disabled */
+    /* Back button (bfcache) must not leave the buttons disabled,
+       and a leftover Send OTP flag must not turn the next Login into a Send OTP */
     window.addEventListener('pageshow', function () {
         loginBtn.disabled = false;
         sendBtn.disabled = false;
         if (busy) { busy.textContent = ''; }
+        if (otpFlag && otpFlag.parentNode) { otpFlag.parentNode.removeChild(otpFlag); }
+        otpFlag = null;
+    });
+
+    /* Login must never carry the Send OTP flag */
+    form.addEventListener('submit', function () {
+        if (otpFlag && document.activeElement === loginBtn && otpFlag.parentNode) {
+            otpFlag.parentNode.removeChild(otpFlag);
+            otpFlag = null;
+        }
     });
 
     /* Clear an error as soon as the user fixes the field */

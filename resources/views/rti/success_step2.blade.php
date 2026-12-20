@@ -29,7 +29,7 @@
                             Request Filed with: <b>{{ $departmentInfo->department ?? '' }}</b>
                         </div>
 
-                        @include('rti._fee_options')
+                        @include('rti._fee_options', ['submissionId' => $submissionId, 'payment' => $payment ?? null])
 
                         <hr class="my-4">
                         <a class="btn btn-outline-secondary" href="{{ route('rti.success', $submissionId->id) }}">Back</a>

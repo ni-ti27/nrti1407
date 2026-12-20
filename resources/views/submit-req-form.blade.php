@@ -404,6 +404,32 @@
                                         </div>
 
                                     </div>
+
+                                    {{-- NEW: fee payment mode. Only when RTI_PAYMENT_FLOW=both, and only for non-BPL (hidden when BPL = Yes) --}}
+                                    @if(config('rti.offline_enabled') && config('rti.online_enabled'))
+                                    <div class="row justify-content-center payModeDiv">
+                                        <div class="form-group col-md-8 mb-2">
+                                            <label>Mode of Fee Payment<span class="text-danger">*</span></label>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="pay_mode" id="pay_mode_offline" value="offline"
+                                                       {{ old('pay_mode', 'offline') == 'offline' ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="pay_mode_offline">
+                                                    Offline: pay at office (cash / DD / cheque) or through e-Challan
+                                                    <span style="color: blue; font-size: 12px">(Registration number is issued immediately)</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="pay_mode" id="pay_mode_online" value="online"
+                                                       {{ old('pay_mode') == 'online' ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="pay_mode_online">
+                                                    Online: payment gateway
+                                                    <span style="color: blue; font-size: 12px">(Registration number is issued after successful payment)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+
                                     <br>
                                     <div class="row hiddenCardDiv justify-content-center" style="display: none">
                                         <div class="row justify-content-center">
@@ -957,12 +983,14 @@ $(document).ready(function()
             $('.hiddenCardDiv').show();
             $('.send').show();
             $('.pay_btn').hide();
+            $('.payModeDiv').hide();      // NEW: BPL pays no fee, so no payment mode
         }
         else
         {
             $('.hiddenCardDiv').hide();
             $('.send').hide();
             $('.pay_btn').show();
+            $('.payModeDiv').show();      // NEW: non-BPL chooses offline / online
         }
     });
 

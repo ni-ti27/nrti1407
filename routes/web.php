@@ -46,21 +46,9 @@ Route::get('/test-500', function () {
 
 Route::middleware('checkSessionValues')->group(function () {
 
-Route::get('/rti/{id}/success', [PaymentOptionController::class, 'success'])->name('rti.success');
-Route::get('/rti/{id}/fee',     [PaymentOptionController::class, 'fee'])->name('rti.fee');
-    Route::get('/rti/payment/receipt', [PaymentOptionController::class, 'receiptForm'])
-    ->name('rti.payment.receipt');
-Route::post('/rti/payment/receipt', [PaymentOptionController::class, 'receiptSubmit'])
-    ->name('rti.payment.receipt.submit');
-// Put these inside the same middleware group as your other logged-in applicant pages
-Route::get('/payment-options/{id}', [PaymentOptionController::class, 'show'])
-    ->whereNumber('id')->name('payment.options');
-
-Route::post('/payment-options/choose', [PaymentOptionController::class, 'choose'])
-    ->name('payment.choose');
-
-Route::post('/payment-options/echallan', [PaymentOptionController::class, 'saveEchallan'])
-    ->name('payment.echallan');
+Route::get ('/rti/{id}/success', [PaymentOptionController::class, 'success'])->whereNumber('id')->name('rti.success');
+Route::get ('/rti/{id}/fee',     [PaymentOptionController::class, 'fee'])->whereNumber('id')->name('rti.fee');
+Route::post('/rti/fee/echallan', [PaymentOptionController::class, 'saveEchallan'])->name('rti.fee.echallan');
 // First form
 Route::get('/profile', [userRequestController::class, 'preForm'])->name('profile');
 Route::post('/profile', [userRequestController::class, 'storePreForm'])->name('store-profile');

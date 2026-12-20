@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Session as FacadesSession;
 use DateTime;
 use Carbon\Carbon;
 use Exception;
+use App\Models\OfflinePaymentDetails;
 
 class PaymentController extends Controller
 {
@@ -32,19 +33,19 @@ class PaymentController extends Controller
     }
     public function initiatePayment(Request $request)
     {
-        /*$requestData = json_decode($request['reg_no_details'],true);
+        $requestData = json_decode($request['reg_no_details'],true);
         if($requestData != null)
         {
             $regNo = $requestData['reg_no'];
-                // Offline payment handling
-            if ($this->saveOfflinePaymentMode($requestData['reg_no'])) {
+            // Additional payment: 'offline' flow shows the pay-at-office notice,
+            // 'online' and 'both' use the gateway as before.
+            if (config('rti.offline_enabled') && !config('rti.online_enabled') && $this->saveOfflinePaymentMode($regNo)) {
                 return view('UsersView.offline-notice', [
                     'type'  => 'additional',
                     'regNo' => $regNo,
                 ]);
             }
-
-        }*/
+        }
         $reg_no = null;
         $payableAmount = null;
         $echallanNumber = null;
@@ -86,6 +87,20 @@ class PaymentController extends Controller
         {
             $additionalPaymentFlag = true;
             $serviceCode = 310;
+        }
+
+        // Application fee: do not take it online if the office already recorded it or verified the applicant's e-Challan
+        if ($serviceCode == 75 && config('rti.offline_enabled') && $reg_no) {
+            $already = OfflinePaymentDetails::where('reg_no', $reg_no)
+                ->where('payment_type', 1)
+                ->where(function ($q) {
+                    $q->where('payment_method', '!=', 4)->orWhereNotNull('verified_at');
+                })->exists();
+
+            if ($already) {
+                return redirect()->route('rti.fee', SubmitRequest::where('reg_no', $reg_no)->value('id'))
+                    ->withErrors(['payment' => 'The office has already recorded your payment.']);
+            }
         }
         // dd($payableAmount,$additionalPaymentFlag,$serviceCode);
 
@@ -585,7 +600,7 @@ class PaymentController extends Controller
                                 $updatedRequest->update([
                                     'reg_no' => $newRegNumber
                                 ]);
-
+                                $updatedRequest->update(['payment_mode' => 1]);   // paid through the gateway
                                 $rtiApplicantRegDataUpdate = RtiApplicantRegdata::where('reg_no', $query->reg_no)->update(['reg_no' => $newRegNumber]);
 
                                 $actionDetailsData = action_details::where('reg_no', $query->id)->first();

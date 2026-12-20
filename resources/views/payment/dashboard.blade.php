@@ -67,7 +67,8 @@
                                         <th>Sr.</th>
                                         <th>Name</th>
                                         <th>Registration No</th>
-                                        <th>eChallan Number</th>
+                                        <th>Payment Mode</th>
+                                        <th>eChallan / Receipt No</th>
                                         <th>Amount (Rs.)</th>
                                         <th>Transaction Date</th>
                                         <th>Payment Status</th>
@@ -147,17 +148,19 @@
             }
         },
         // "buttons": ["copy", "csv", "excel", "pdf", "print"],
+    
         columns: [
-            // {data: 'id', name: 'id'},
-            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'name', name: 'name' },
-            { data: 'reg_no', name: 'reg_no' },
-            { data: 'echallan_no', name: 'echallan_no' },
-            { data: 'total_amt', name: 'total_amt' },
-            { data: 'trans_dt', name: 'trans_dt' },
-            { data: 'status', name: 'status' },
-            { data: 'action', name: 'action' },
-        ],
+    { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+    { data: 'name', name: 'name' },
+    { data: 'reg_no', name: 'reg_no' },
+    { data: 'mode', name: 'mode' },
+    { data: 'echallan_no', name: 'echallan_no' },
+    { data: 'total_amt', name: 'total_amt' },
+    { data: 'trans_dt', name: 'trans_dt' },
+    { data: 'status', name: 'status' },
+    { data: 'action', name: 'action' },
+    ],
+
         // Apply Bootstrap classes to the DataTable elements
         initComplete: function () {
             // Add Bootstrap classes to the DataTable elements

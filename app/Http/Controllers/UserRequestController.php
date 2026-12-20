@@ -418,17 +418,16 @@ class UserRequestController extends Controller
             'action_details_id' => $actionDetailsId->id,
             'current_dept_id' => $deptCode,
         ];
-        application_history::create($historyData);
+            application_history::create($historyData);
 
-        Session::put('data',$submitRequestObj);
+            Session::put('data', $submitRequestObj);
 
-        if ($submitRequestObj->is_bpl == 0) {
+            $payMode = $this->resolvePayment($request, $submitRequestObj);
 
-            // Non-BPL user: assign offline payment mode
-            $submitRequestObj->payment_mode = 2;
-            $submitRequestObj->save();
+            if ($payMode === 'online') {
+                return redirect()->route('payment');       // reg_no issued after payment
+            }
 
-        }
             $departmentInfo = Rti_Dept_Id::where('dept_id', $deptCode)->first();
             if ($submitRequestObj && $departmentInfo) {
                 $nextSequenceValue = DB::select("SELECT NEXTVAL('main_id')")[0]->nextval;
@@ -458,12 +457,16 @@ class UserRequestController extends Controller
                 $this->_sendSms($assignedOfficer2->mobile_no, "Dear Sir/Madam, RTI New Request registration number $newRegNumber has been assigned to your $roleName ID - Dept. of Information and Publicity");
                 $this->_sendSms($formData['mobile_no'], "Your RTI request has been filed vide registration number $newRegNumber - Dept. of Information and Publicity");
             }
+     
+            if ($payMode === 'offline') {
+                return redirect()->route('rti.success', $submitRequestObj->id);
+            }
 
-                return view('successFiling', [
-            'submissionId' => $submitRequestObj,
-            'newRegNumber' => $newRegNumber,
-            'departmentInfo' => $departmentInfo
-        ]);
+            return view('successFiling', [
+                'submissionId'   => $submitRequestObj,
+                'newRegNumber'   => $newRegNumber,
+                'departmentInfo' => $departmentInfo,
+            ]);
 
     }
 
@@ -513,6 +516,7 @@ class UserRequestController extends Controller
             'request_text' => 'string|max:3000',
             'document' => 'nullable|file|max:5120|mimetypes:application/pdf',
             'captcha' => ['required', new CaptchaValid],
+            'pay_mode' => 'nullable|in:offline,online',
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -684,19 +688,12 @@ class UserRequestController extends Controller
 
         Session::put('data', $submissionId);
 
-        // Temporary offline payment arrangement
-        // 0 = No payment (BPL)
-        // 1 = Online payment
-        // 2 = Offline payment
+        $payMode = $this->resolvePayment($request, $submissionId);
 
-        if ($submissionId->is_bpl == 0) {
-
-            // Non-BPL user: assign offline payment mode
-            $submissionId->payment_mode = 2;
-            $submissionId->save();
-
+        // Online: pay first, reg_no is issued in PaymentController@paymentVerify
+        if ($payMode === 'online') {
+            return redirect()->route('payment');
         }
-
         // Continue with the existing registration process
         // for both BPL and non-BPL users
 
@@ -747,13 +744,11 @@ class UserRequestController extends Controller
                 }
             }
 
-       /* return view('successFiling', compact(
-            'submissionId',
-            'newRegNumber',
-            'departmentInfo'
-        ));*/
-        // NEW
-return redirect()->route('rti.success', $submissionId->id);
+        if ($payMode === 'offline') {
+            return redirect()->route('rti.success', $submissionId->id);   // then "Proceed to Pay Application Fee"
+        }
+
+        return view('successFiling', compact('submissionId', 'newRegNumber', 'departmentInfo'));   // BPL
     }
 
     /*public function newFormSubmit(Request $request)
@@ -1606,6 +1601,28 @@ return redirect()->route('rti.success', $submissionId->id);
             'type'    => 'application',
             'nextUrl' => route('submitreqform'),
         ]);
+    }
+
+    /**
+     * Decides how the fee is handled and sets payment_mode.
+     * Returns 'none' (BPL, no fee) | 'offline' (reg_no issued now, fee page next) | 'online' (gateway first, reg_no after payment).
+     */
+    private function resolvePayment(Request $request, SubmitRequest $sr): string
+    {
+        if ($sr->is_bpl == 1) {
+            $mode = 'none';
+        } elseif (!config('rti.offline_enabled')) {
+            $mode = 'online';                                              // RTI_PAYMENT_FLOW=online
+        } elseif (!config('rti.online_enabled')) {
+            $mode = 'offline';                                             // RTI_PAYMENT_FLOW=offline
+        } else {
+            $mode = $request->input('pay_mode') === 'online' ? 'online' : 'offline';   // both: applicant's choice
+        }
+
+        $sr->payment_mode = ['none' => 0, 'online' => 1, 'offline' => 2][$mode];
+        $sr->save();
+
+        return $mode;
     }
 
 }

@@ -2015,11 +2015,25 @@ class SubmitRequestController extends Controller
     $amount = null,
     string $prefix = ''
     ) {
+                // applicant already reported an e-Challan: officer verifies it, never replaces it
+        if ($paymentType == 1) {
+            $existing = OfflinePaymentDetails::where('reg_no', $submitRequestDetails['reg_no'])
+                ->where('payment_type', 1)->first();
+
+            if ($existing && (int) $existing->payment_method === 4) {
+                $existing->update([
+                    'verified_at' => now(),
+                    'verified_by' => session('user_id'),   // use whatever holds the logged-in officer id
+                ]);
+                return;
+            }
+        }
         $validator = Validator::make($request->all(), [
             $prefix . 'cash_receipt_no'   => 'required|string|max:100',
             $prefix . 'cash_receipt_date' => 'required|date_format:d-m-Y',
             $prefix . 'collected_by'      => 'required|string|max:150',
             $prefix . 'receipt_file'      => 'required|file|mimes:pdf|max:1024',
+            $prefix . 'payment_method' => 'nullable|in:1,2,3',
         ], [], [
             $prefix . 'cash_receipt_no'   => 'cash receipt number',
             $prefix . 'cash_receipt_date' => 'cash receipt date',
@@ -2068,6 +2082,7 @@ class SubmitRequestController extends Controller
             'receipt_path'          => $path,
             'receipt_name'          => $fileName,
             'original_receipt_name' => $file ? $file->getClientOriginalName() : null,
+            'payment_method' => (int) $request->input($prefix . 'payment_method', 1),   // 1 Cash, 2 DD, 3 Cheque, 4 echallan
         ];
 
         if ($amount !== null) {

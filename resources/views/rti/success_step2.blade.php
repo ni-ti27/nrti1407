@@ -32,7 +32,7 @@
                         @include('rti._fee_options', ['submissionId' => $submissionId, 'payment' => $payment ?? null])
 
                         <hr class="my-4">
-                        <a class="btn btn-outline-secondary" href="{{ route('rti.success', $submissionId->id) }}">Back</a>
+                        <a class="btn btn-outline-secondary" href="{{ $backUrl ?? route('rti.success', $submissionId->id) }}">Back</a>
                         <a class="btn btn-rti" href="{{ session('new_request_url', url('/')) }}">File New Request</a>
                         <a class="btn btn-rti" href="/">Home</a>
                     </div>

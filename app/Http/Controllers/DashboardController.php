@@ -180,8 +180,8 @@ class DashboardController extends Controller
             $from = $start_date ? $start_date->copy()->startOfDay() : ($end_date ? $end_date->copy()->startOfDay() : null);
             $to   = $end_date ? $end_date->copy()->endOfDay() : ($start_date ? $start_date->copy()->endOfDay() : null);
             if ($from && $to) {
-                $offlineQ->whereRaw('COALESCE(opd.cash_receipt_date::timestamp, sr.created_at) BETWEEN ? AND ?',
-                    [$from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')]);
+                $offlineQ->whereRaw('COALESCE(opd.cash_receipt_date::timestamp, opd.created_at) BETWEEN ? AND ?',
+                [$from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')]);
             }
 
             $methodNames = [1 => 'Cash', 2 => 'Demand Draft', 3 => 'Bankers Cheque', 4 => 'e-Challan'];
@@ -206,8 +206,8 @@ class DashboardController extends Controller
                 $o->reg_no       = $r->reg_no;
                 $o->mode         = ($isAddl ? 'Additional - ' : '') . ($method ? $methodNames[$method] : 'Offline');
                 $o->echallan_no  = $r->cash_receipt_no ?: '-';
-                $o->total_amt    = $r->amount ?? 10;
-                $o->trans_dt     = $r->cash_receipt_date ?: ($r->opd_created_at ?: $r->sr_created_at);
+                $o->total_amt    = $r->opdId ? $r->amount :  '-';
+                $o->trans_dt     = $r->opdId ? ($r->cash_receipt_date ?: $r->opd_created_at) : null;
                 $o->created_at   = $r->opd_created_at ?: $r->sr_created_at;
                 $o->status       = $status;
                 $o->receipt_path = $r->receipt_path;
@@ -240,17 +240,17 @@ class DashboardController extends Controller
                     return $row->status;
                 })
                 ->editColumn('trans_dt', function ($row) {
-                    return date('d-m-Y ', strtotime($row->trans_dt));
+                    return empty($row->trans_dt) ? '-' : date('d-m-Y ', strtotime($row->trans_dt));
                 })
                 ->addColumn('action', function ($row) {
 
                     // ---- offline rows ----
                     if (($row->source ?? 'online') === 'offline') {
-                        if ($row->can_add) {
-                            return '<a class="btn btn-outline-primary btn-sm" href="' . route('rti.fee', $row->srId) . '">Add Payment Receipt</a>';
+                      if ($row->can_add) {
+                            return '<a class="btn btn-outline-success btn-sm" href="' . route('rti.fee', ['id' => $row->srId, 'from' => 'dashboard']) . '">Add Payment Receipt</a>';
                         }
                         if ($row->receipt_path) {
-                            return '<a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="/storage/'
+                            return '<a class="btn btn-outline-warning btn-sm" target="_blank" rel="noopener noreferrer" href="/storage/'
                                 . e(str_replace('public/', '', $row->receipt_path)) . '">View Receipt</a>';
                         }
                         return '-';

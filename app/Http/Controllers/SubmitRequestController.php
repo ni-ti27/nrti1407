@@ -42,6 +42,8 @@ use App\Models\AppReqStatus;
 use Illuminate\Support\Facades\Session;
 use App\Models\OfflinePaymentDetails;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use App\Models\online_payment_details;
 
 class SubmitRequestController extends Controller
 {
@@ -595,14 +597,14 @@ class SubmitRequestController extends Controller
                             array_flip($actionDetailsFillable)
                         );
 
-                       // Offline application fee is optional at acceptance; save only if officer entered it
+                        // Offline application fee is optional at acceptance
                         if ($submitRequestDetails['is_bpl'] == 0 && $submitRequestDetails['payment_mode'] == 2
                             && ($request->filled('cash_receipt_no')
                                 || $request->filled('cash_receipt_date')
                                 || $request->filled('collected_by')
                                 || $request->hasFile('receipt_file'))) {
                             // strict validation inside: if anything is filled, everything is required
-                            $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10);
+                            $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10, '', $deptOfficer->id);
                         }
 
                         // Update action details
@@ -984,24 +986,16 @@ class SubmitRequestController extends Controller
                             $statusBeforeDisposal = action_details::where('reg_no', $submitRequestDetails['reg_no'])
                             ->latest()->value('status_id');
 
-                            // 1) Application fee - mandatory at disposal if NOT recorded at acceptance
+                            // 1) Application fee: mandatory when not recorded at acceptance, or when the applicant's e-Challan is still unverified
                             if ($submitRequestDetails['payment_mode'] == 2 && $submitRequestDetails['is_bpl'] == 0) {
-                                $appFeeExists = OfflinePaymentDetails::where('reg_no', $submitRequestDetails['reg_no'])
+                                $appFee = OfflinePaymentDetails::where('reg_no', $submitRequestDetails['reg_no'])
                                     ->where('payment_type', 1)
-                                    ->exists();
+                                    ->first();
 
-                                if (!$appFeeExists) {
-                                    $this->storeOfflinePaymentDetails(
-                                        $request,
-                                        $submitRequestDetails,
-                                        $deptDetails,
-                                        1,
-                                        10,
-                                        'app_'
-                                    );
+                                if (!$appFee || ((int) $appFee->payment_method === 4 && !$appFee->verified_at)) {
+                                    $this->storeOfflinePaymentDetails($request, $submitRequestDetails, $deptDetails, 1, 10, 'app_', $deptOfficer->id);
                                 }
                             }
-
                             // 2) Additional fee (unchanged)
                             if ($submitRequestDetails['payment_mode'] == 2 && $statusBeforeDisposal == 9) {
                                 $additionalAmount = Additional_Payment_details::where('reg_no', $submitRequestDetails['reg_no'])
@@ -2007,47 +2001,103 @@ class SubmitRequestController extends Controller
 
     }
 
-   private function storeOfflinePaymentDetails(
+    /**
+    * Applicant already reported an e-Challan: officer never replaces it, only verifies it.
+    * Returns true when such a row exists (verification stamped on first call).
+    */
+    private function verifyApplicantEchallan(string $regNo, $officerId): bool
+    {
+        $row = OfflinePaymentDetails::where('reg_no', $regNo)
+            ->where('payment_type', 1)
+            ->where('payment_method', 4)
+            ->first();
+
+        if (!$row) {
+            return false;
+        }
+
+        if (!$row->verified_at) {
+            $row->verified_at = now();
+            $row->verified_by = $officerId;
+            $row->save();
+        }
+
+        return true;
+    }
+
+    private function storeOfflinePaymentDetails(
     $request,
     $submitRequestDetails,
     $deptDetails,
     int $paymentType = 1,
     $amount = null,
-    string $prefix = ''
+    string $prefix = '',
+    $officerId = null
     ) {
-                // applicant already reported an e-Challan: officer verifies it, never replaces it
-        if ($paymentType == 1) {
-            $existing = OfflinePaymentDetails::where('reg_no', $submitRequestDetails['reg_no'])
-                ->where('payment_type', 1)->first();
+        $regNo = $submitRequestDetails['reg_no'];
 
-            if ($existing && (int) $existing->payment_method === 4) {
-                $existing->update([
-                    'verified_at' => now(),
-                    'verified_by' => session('user_id'),   // use whatever holds the logged-in officer id
-                ]);
-                return;
-            }
+        $existing = OfflinePaymentDetails::where('reg_no', $regNo)
+            ->where('payment_type', $paymentType)
+            ->first();
+
+        // an already verified e-Challan is final (the form is read-only for it)
+        if ($existing && (int) $existing->payment_method === 4 && $existing->verified_at) {
+            return;
         }
+
+        $hasReceipt = $existing && $existing->receipt_path;
+        $method     = (int) $request->input($prefix . 'payment_method', 1);   // 1 Cash, 2 DD, 3 Cheque, 4 e-Challan
+        $isEchallan = $method === 4;
+
+        // receipt number: any length for cash / DD / cheque; exactly 12 digits and unique for e-Challan
+        $noRules = ['required', 'string', 'max:100'];
+        if ($isEchallan) {
+            $noRules = [
+                'required', 'digits:12',
+                Rule::unique('offline_payment_details', 'cash_receipt_no')
+                    ->where(fn ($q) => $q->where('payment_method', 4)->where('reg_no', '!=', $regNo)),
+                function ($attribute, $value, $fail) {
+                    if (Payment_Details::where('echallan_no', $value)->exists()
+                        || online_payment_details::where('echallan_no', $value)->exists()) {
+                        $fail('This e-Challan number is already used for another application.');
+                    }
+                },
+            ];
+        }
+
         $validator = Validator::make($request->all(), [
-            $prefix . 'cash_receipt_no'   => 'required|string|max:100',
-            $prefix . 'cash_receipt_date' => 'required|date_format:d-m-Y',
+            $prefix . 'payment_method'    => ['required', Rule::in($paymentType == 2 ? [1, 2, 3] : [1, 2, 3, 4])],
+            $prefix . 'cash_receipt_no'   => $noRules,
+            $prefix . 'cash_receipt_date' => 'required|date_format:d-m-Y|before_or_equal:today',
             $prefix . 'collected_by'      => 'required|string|max:150',
-            $prefix . 'receipt_file'      => 'required|file|mimes:pdf|max:1024',
-            $prefix . 'payment_method' => 'nullable|in:1,2,3',
-        ], [], [
-            $prefix . 'cash_receipt_no'   => 'cash receipt number',
-            $prefix . 'cash_receipt_date' => 'cash receipt date',
+            // already attached (e.g. applicant's e-Challan): uploading a new one is optional
+            $prefix . 'receipt_file'      => ($hasReceipt ? 'nullable' : 'required') . '|file|mimes:pdf|max:1024',
+        ], [
+            $prefix . 'cash_receipt_no.digits' => 'The e-Challan number must be exactly 12 digits.',
+            $prefix . 'cash_receipt_no.unique' => 'This e-Challan number is already used for another application.',
+        ], [
+            $prefix . 'payment_method'    => 'mode of payment',
+            $prefix . 'cash_receipt_no'   => $isEchallan ? 'e-Challan number' : 'cash receipt number',
+            $prefix . 'cash_receipt_date' => $isEchallan ? 'e-Challan date'   : 'cash receipt date',
             $prefix . 'collected_by'      => 'collected by',
-            $prefix . 'receipt_file'      => 'cash receipt PDF',
+            $prefix . 'receipt_file'      => $isEchallan ? 'e-Challan receipt PDF' : 'cash receipt PDF',
         ]);
 
         if ($validator->fails()) {
             throw new \Exception($validator->errors()->first());
         }
-        $fileName = null;
-        $path = null;
-        $file = null;
 
+        $offlinePaymentData = [
+            'payment_method'    => $method,
+            'cash_receipt_no'   => $request->input($prefix . 'cash_receipt_no'),
+            'cash_receipt_date' => \Carbon\Carbon::createFromFormat('d-m-Y', $request->input($prefix . 'cash_receipt_date'))->format('Y-m-d'),
+            'collected_by'      => $request->input($prefix . 'collected_by'),
+            // submitting is the officer's verification of an e-Challan; other modes carry no verification
+            'verified_at'       => $isEchallan ? now() : null,
+            'verified_by'       => $isEchallan ? $officerId : null,
+        ];
+
+        // new receipt uploaded (otherwise the attached one is kept)
         if ($request->hasFile($prefix . 'receipt_file')) {
             $folderPath = 'public/Document_Receipt/' . $deptDetails->dept_code;
 
@@ -2058,42 +2108,34 @@ class SubmitRequestController extends Controller
             $file = $request->file($prefix . 'receipt_file');
 
             if (!$file->isValid()) {
-                throw new \Exception('Invalid cash receipt uploaded.');
+                throw new \Exception('Invalid receipt uploaded.');
             }
 
-            $fileNameSplit = explode('/', $submitRequestDetails['reg_no']);
-            $suffix = $paymentType == 2 ? '_ADDL_CASH_RECEIPT.pdf' : '_CASH_RECEIPT.pdf';
+            $fileNameSplit = explode('/', $regNo);
+            $suffix   = $paymentType == 2 ? '_ADDL_CASH_RECEIPT.pdf' : ($isEchallan ? '_ECHALLAN_RECEIPT.pdf' : '_CASH_RECEIPT.pdf');
             $fileName = $fileNameSplit[3] . '_' . date('dmyHi') . $suffix;
 
             $path = Storage::putFileAs($folderPath, $file, $fileName);
 
             if (!$path) {
-                throw new \Exception('Cash receipt upload failed.');
+                throw new \Exception('Receipt upload failed.');
             }
-        }
 
-        $offlinePaymentData = [
-            'cash_receipt_no'       => $request->input($prefix . 'cash_receipt_no'),
-            'cash_receipt_date'     => \Carbon\Carbon::createFromFormat(
-                'd-m-Y',
-                $request->input($prefix . 'cash_receipt_date')
-            )->format('Y-m-d'),
-            'collected_by'          => $request->input($prefix . 'collected_by'),
-            'receipt_path'          => $path,
-            'receipt_name'          => $fileName,
-            'original_receipt_name' => $file ? $file->getClientOriginalName() : null,
-            'payment_method' => (int) $request->input($prefix . 'payment_method', 1),   // 1 Cash, 2 DD, 3 Cheque, 4 echallan
-        ];
+            if ($hasReceipt && $existing->receipt_path !== $path) {
+                Storage::delete($existing->receipt_path);
+            }
+
+            $offlinePaymentData['receipt_path']          = $path;
+            $offlinePaymentData['receipt_name']          = $fileName;
+            $offlinePaymentData['original_receipt_name'] = $file->getClientOriginalName();
+        }
 
         if ($amount !== null) {
             $offlinePaymentData['amount'] = $amount;
         }
 
         OfflinePaymentDetails::updateOrCreate(
-            [
-                'reg_no'       => $submitRequestDetails['reg_no'],
-                'payment_type' => $paymentType,
-            ],
+            ['reg_no' => $regNo, 'payment_type' => $paymentType],
             $offlinePaymentData
         );
     }

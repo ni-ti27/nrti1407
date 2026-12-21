@@ -20,5 +20,11 @@ class OfflinePaymentDetails extends Model
         'receipt_path',
         'receipt_name',
         'original_receipt_name',
+        'payment_method',
+        'verified_at',
+        'verified_by',
+    ];
+    protected $casts = [
+        'verified_at' => 'datetime',
     ];
 }

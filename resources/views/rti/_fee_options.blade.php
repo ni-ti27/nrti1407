@@ -56,7 +56,7 @@
         <div class="alert alert-success" style="font-size:17px">
             <b>Payment recorded by the office.</b><br>
             Mode: <b>{{ $methodNames[(int) $payment->payment_method] ?? 'Offline' }}</b>
-            @if($payment->cash_receipt_no) &middot; Receipt No: <b>{{ $payment->cash_receipt_no }}</b>@endif
+            @if($payment->cash_receipt_no) &middot; Echallan No: <b>{{ $payment->cash_receipt_no }}</b>@endif
         </div>
     @endif
 
@@ -130,15 +130,17 @@
             <form id="receiptForm" method="POST" action="{{ route('rti.fee.echallan') }}" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" name="reg_no" value="{{ $submissionId->reg_no }}">
+                <input type="hidden" name="from" value="{{ request('from') }}">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label" for="echallan_no">e-Challan Number</label>
-                        {{-- input --}}
-<input type="text" id="echallan_no" name="echallan_no" maxlength="100"
-       class="form-control @error('echallan_no') is-invalid @enderror"
-       value="{{ old('echallan_no', $isEchallan ? ($payment->cash_receipt_no ?? '') : '') }}" required>
-
-
+                        <label class="form-label" for="echallan_no">e-Challan Number <span class="text-danger">*</span>
+                            <small class="text-primary" style="font-size:15px">(12 digits)</small>
+                        </label>
+                        <input type="text" id="echallan_no" name="echallan_no" maxlength="12" minlength="12"
+                            inputmode="numeric" pattern="[0-9]{12}" autocomplete="off"
+                            oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)"
+                            class="form-control @error('echallan_no') is-invalid @enderror"
+                            value="{{ old('echallan_no', $isEchallan ? ($payment->cash_receipt_no ?? '') : '') }}" required>
                         @error('echallan_no')<div class="invalid-msg">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6">
@@ -160,6 +162,7 @@
                     <div class="col-12">
                         <label class="form-label" for="receipt_file">
                             Upload e-Challan Receipt (PDF)
+                            <span class="text-danger">*</span>
                             <small class="text-primary" style="font-size:15px">(File Type .pdf, Max Size: 1MB)</small>
                         </label>
                         <input type="file" id="receipt_file" name="receipt_file" accept="application/pdf"
@@ -226,7 +229,9 @@
         var f   = document.getElementById('receipt_file').files[0];
         var err = document.getElementById('fileErr');
         var msg = '';
-        if (!document.getElementById('echallan_no').value.trim()) { msg = 'Please enter the e-Challan number.'; }
+        var no = document.getElementById('echallan_no').value.trim();
+        if (!no) { msg = 'Please enter the e-Challan number.'; }
+        else if (!/^\d{12}$/.test(no)) { msg = 'The e-Challan number must be exactly 12 digits.'; }
         else if (!/^\d{2}-\d{2}-\d{4}$/.test(document.getElementById('echallan_date').value.trim())) { msg = 'Please select the receipt date (DD-MM-YYYY).'; }
         else if (!f) { msg = 'Please upload the e-Challan receipt (PDF).'; }
         else if (f.type !== 'application/pdf') { msg = 'Please upload a PDF file only.'; }

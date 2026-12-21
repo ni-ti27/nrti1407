@@ -255,11 +255,11 @@
                                         <th>Sr. No</th>
                                         <th>Payment For</th>
                                         <th>Registration No.</th>
-                                        <th>Cash Receipt Number</th>
+                                        <th>Mode</th>
+                                        <th>Receipt / e-Challan No.</th>
                                         <th>Receipt Date</th>
                                         <th>Amount (Rs.)</th>
-                                        <th>Collected By</th>
-                                        <th>Cash Receipt</th>
+                                        <th>Receipt</th>
                                         <th>Recorded Date</th>
                                     </tr>
                                     @forelse($offlinePaymentDetails as $index => $offline)
@@ -267,20 +267,19 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
                                         <td>{{ $offline->reg_no }}</td>
+                                        <td>{{ [1=>'Cash',2=>'Demand Draft',3=>'Bankers Cheque',4=>'e-Challan'][(int) $offline->payment_method] ?? 'Cash' }}</td>
                                         <td>{{ $offline->cash_receipt_no ?? '-' }}</td>
                                         <td>{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
                                         <td>{{ $offline->amount !== null ? '₹ ' . number_format($offline->amount, 2) : '-' }}</td>
-                                        <td>{{ $offline->collected_by ?? '-' }}</td>
                                         <td>
                                             @if($offline->receipt_path)
-                                                <a href="{{ '/storage/' . str_replace('public/', '', $offline->receipt_path) }}"
-                                                target="_blank" rel="noopener noreferrer">View Receipt</a>
+                                                <a href="{{ '/storage/' . str_replace('public/', '', $offline->receipt_path) }}" target="_blank" rel="noopener noreferrer">View Receipt</a>
                                             @endif
                                         </td>
                                         <td>{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
                                     </tr>
                                     @empty
-                                    <tr><td colspan="9" class="text-center">No offline payment recorded yet</td></tr>
+                                    <tr><td colspan="11" class="text-center">No offline payment recorded yet</td></tr>
                                     @endforelse
                                 </table>
                             </div>
@@ -305,6 +304,8 @@
                                     $showAddlOffline = $submitRequest->payment_mode == 2 && $currentStatusId == 9;
                                     // application fee not recorded at acceptance -> must be entered at disposal
                                     $showAppFeeOffline = $submitRequest->payment_mode == 2 && $submitRequest->is_bpl == 0 && !$appFeePayment;
+                                    $appFeeIsEchallan = $appFeePayment && (int) $appFeePayment->payment_method === 4;
+                                    $appFeeNeedsInput = $showAppFeeOffline || ($appFeeIsEchallan && !$appFeePayment->verified_at);
                                 @endphp
                                 <form id="actionForm" enctype="multipart/form-data" action="{{ route('changeAction.form') }}" method="POST" onsubmit="return validateForm(event)">
                                     @csrf
@@ -337,44 +338,20 @@
                                                     <input type="hidden" id="is_bpl" value="{{ $submitRequest->is_bpl }}">
                                                     <input type="hidden" id="payment_mode" value="{{ $submitRequest->payment_mode }}">
                                                     <br>
-                                @if ($submitRequest->is_bpl == 0 && $submitRequest->payment_mode == 2)
-                                <h5 class="text-center">Offline Application Fee Details
-                                    <small class="text-muted">(Optional - can be entered at the time of disposal)</small>
-                                </h5>
-                                <div class="row justify-content-center">
-                                    <div class="col-md-6 mb-3">
-                                        <label for="cash_receipt_no">Cash Receipt Number</label>
-                                        <input type="text" class="form-control acceptance-field" name="cash_receipt_no" id="cash_receipt_no"
-                                            value="{{ old('cash_receipt_no', $appFeePayment->cash_receipt_no ?? '') }}">
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label for="cash_receipt_date">Cash Receipt Date</label>
-                                        <input type="text" class="form-control acceptance-field" name="cash_receipt_date" id="cash_receipt_date"
-                                            placeholder="DD-MM-YYYY" autocomplete="off"
-                                            value="{{ old('cash_receipt_date', isset($appFeePayment->cash_receipt_date) ? \Carbon\Carbon::parse($appFeePayment->cash_receipt_date)->format('d-m-Y') : '') }}">
-                                    </div>
-                                </div>
-                                <div class="row justify-content-center">
-                                    <div class="col-md-6 mb-3">
-                                        <label for="amount">Amount</label>
-                                        <input type="text" class="form-control" id="amount" value="₹10.00" disabled>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label for="collected_by">Collected By</label>
-                                        <input type="text" class="form-control acceptance-field" name="collected_by" id="collected_by"
-                                            value="{{ old('collected_by', $appFeePayment->collected_by ?? '') }}">
-                                    </div>
-                                </div>
-                                <div class="row justify-content-center">
-                                    <div class="col-md-6 mb-3">
-                                        <label for="receipt_file">Upload Cash Receipt (PDF)
-                                            <span style="color: blue; font-size: 12px">(File Type .pdf, Max Size: 1MB)</span>
-                                        </label>
-                                        <input type="file" class="form-control acceptance-field" name="receipt_file" id="receipt_file"
-                                            accept="application/pdf">
-                                    </div>
-                                </div>
-                            @endif
+                                                @if ($submitRequest->is_bpl == 0 && $submitRequest->payment_mode == 2)
+                                                    <h5 class="text-center">
+                                                        @if($appFeeIsEchallan)
+                                                            Application Fee: e-Challan (paid by applicant)
+                                                        @else
+                                                            Offline Application Fee Details
+                                                            <small class="text-muted">(Optional - can be entered at the time of disposal)</small>
+                                                        @endif
+                                                    </h5>
+                                                    @include('OfficerView._offline_fee_fields', [
+                                                        'prefix' => '', 'pay' => $appFeePayment, 'fieldClass' => 'acceptance-field',
+                                                        'required' => false, 'amountText' => '₹10.00',
+                                                    ])
+                                                @endif
 
                                                 </div>
                                                 @endif
@@ -657,82 +634,24 @@
                                                 <div class="row justify-content-center hiddenAction8">
                                                     <br>
                                                     <br>
-                                                    @if($showAppFeeOffline)
-
-                                                    <h4 class="d-block text-center p-3">Offline Application Fee Details</h4>
-                                                    <input type="hidden" id="has_app_offline" value="1">
-                                                    <br>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="app_cash_receipt_no">Cash Receipt Number<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="app_cash_receipt_no" id="app_cash_receipt_no">
-                                                        </div>
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="app_cash_receipt_date">Cash Receipt Date<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="app_cash_receipt_date" id="app_cash_receipt_date"
-                                                                placeholder="DD-MM-YYYY" autocomplete="off">
-                                                        </div>
-                                                    </div>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="app_amount">Amount</label>
-                                                            <input type="text" class="form-control" id="app_amount" value="₹10.00" disabled>
-                                                        </div>
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="app_collected_by">Collected By<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="app_collected_by" id="app_collected_by">
-                                                        </div>
-                                                    </div>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="app_receipt_file">Upload Cash Receipt (PDF)<span class="text-danger">*</span>
-                                                                <span style="color: blue; font-size: 12px"> (File Type .pdf, Max Size: 1MB)</span>
-                                                            </label>
-                                                            <input type="file" class="form-control" name="app_receipt_file" id="app_receipt_file" accept="application/pdf">
-                                                        </div>
-                                                    </div>
-                                                    <br>
+                                                    @if($showAppFeeOffline || $appFeeIsEchallan)
+                                                        <h4 class="d-block text-center p-3">Offline Application Fee Details</h4>
+                                                        @if($showAppFeeOffline)<input type="hidden" id="has_app_offline" value="1">@endif
+                                                        <br>
+                                                        @include('OfficerView._offline_fee_fields', [
+                                                            'prefix' => 'app_', 'pay' => $appFeePayment, 'required' => true, 'amountText' => '₹10.00',
+                                                        ])
+                                                        <br>
                                                     @endif
                                                     @if($showAddlOffline)
-
-                                                    <h4 class="d-block text-center p-3">Offline Additional Payment Details</h4>
-                                                    <input type="hidden" id="has_addl_offline" value="1">
-                                                    <br>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="addl_cash_receipt_no">Cash Receipt Number<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="addl_cash_receipt_no" id="addl_cash_receipt_no"
-                                                                value="{{ old('addl_cash_receipt_no', $addlPayment->cash_receipt_no ?? '') }}" >
-                                                        </div>
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="addl_cash_receipt_date">Cash Receipt Date<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="addl_cash_receipt_date" id="addl_cash_receipt_date"
-                                                                placeholder="DD-MM-YYYY" autocomplete="off"
-                                                                value="{{ old('addl_cash_receipt_date', isset($addlPayment->cash_receipt_date) ? \Carbon\Carbon::parse($addlPayment->cash_receipt_date)->format('d-m-Y') : '') }}" >
-                                                        </div>
-                                                    </div>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="addl_amount">Amount</label>
-                                                            <input type="text" class="form-control" id="addl_amount"
-                                                                value="₹{{ number_format($additionalAmount ?? 0, 2) }}" disabled>
-                                                        </div>
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="addl_collected_by">Collected By<span class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" name="addl_collected_by" id="addl_collected_by"
-                                                                value="{{ old('addl_collected_by', $addlPayment->collected_by ?? '') }}" >
-                                                        </div>
-                                                    </div>
-                                                    <div class="row justify-content-center">
-                                                        <div class="col-md-6 mb-3">
-                                                            <label for="addl_receipt_file">Upload Cash Receipt (PDF)<span class="text-danger">*</span>
-                                                                <span style="color: blue; font-size: 12px"> (File Type .pdf, Max Size: 1MB)</span>
-                                                            </label>
-                                                            <input type="file" class="form-control" name="addl_receipt_file" id="addl_receipt_file"
-                                                                accept="application/pdf" >
-                                                        </div>
-                                                    </div>
-                                                    <br>
+                                                        <h4 class="d-block text-center p-3">Offline Additional Payment Details</h4>
+                                                        <input type="hidden" id="has_addl_offline" value="1">
+                                                        <br>
+                                                        @include('OfficerView._offline_fee_fields', [
+                                                            'prefix' => 'addl_', 'pay' => $addlPayment, 'required' => true,
+                                                            'amountText' => '₹' . number_format($additionalAmount ?? 0, 2), 'allowEchallan' => false,
+                                                        ])
+                                                        <br>
                                                     @endif
                                                     <h4 class="d-block text-center p-3">Request Dispose of</h4>
                                                     <br>
@@ -1388,14 +1307,19 @@ $(document).ready(function () {
         if (!input || input.files.length === 0) {
             alert('Please Upload Cash Receipt PDF'); return false;
         }
-        var f = input.files[0];
-        if (f.type != 'application/pdf') {
-            alert('Please Upload PDF File Only.'); return false;
+
+        var input = document.getElementById(p + 'receipt_file');
+        var hasReceipt = input && input.getAttribute('data-has-receipt') === '1';
+        if (!input || (input.files.length === 0 && !hasReceipt)) {
+            alert('Please Upload ' + label + ' PDF'); return false;
         }
-        if (f.size > 1 * 1024 * 1024) {
-            alert('Maximum 1MB upload allowed.'); return false;
+        if (input.files.length > 0) {
+            var f = input.files[0];
+            if (f.type != 'application/pdf') { alert('Please Upload PDF File Only.'); return false; }
+            if (f.size > 1 * 1024 * 1024) { alert('Maximum 1MB upload allowed.'); return false; }
         }
         return true;
+
     }
 
     function validateForm(event)

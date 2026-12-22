@@ -337,41 +337,48 @@
         </table>
     </div>
     @endif
-    @if($submitRequest->payment_mode == 2)
-        <h2>Offline Payment Details:</h2>
-        <table class="table" style="font-size: 12px;">
+   @if($submitRequest->payment_mode == 2)
+    <h2>Offline Payment Details:</h2>
+    <table class="table" style="font-size: 10px;">
+        <thead>
             <tr>
-                <th>Sr. No</th>
-                <th>Payment For</th>
-                <th>Cash Receipt Number</th>
-                <th>Receipt Date</th>
-                <th>Amount (Rs.)</th>
-                <th>Collected By</th>
-                <th>Cash Receipt</th>
-                <th>Recorded Date</th>
+                <th style="width:5%; padding:4px;">Sr. No</th>
+                <th style="width:11%; padding:4px;">Payment For</th>
+                <th style="width:15%; padding:4px;">Registration No.</th>
+                <th style="width:9%; padding:4px;">Mode</th>
+                <th style="width:12%; padding:4px;">Receipt / e-Challan No.</th>
+                <th style="width:10%; padding:4px;">Receipt Date</th>
+                <th style="width:8%; padding:4px;">Amount (Rs.)</th>
+                <th style="width:10%; padding:4px;">Collected By</th>
+                <th style="width:10%; padding:4px;">Receipt</th>
+                <th style="width:10%; padding:4px;">Recorded Date</th>
             </tr>
+        </thead>
+        <tbody>
             @forelse($offlinePaymentDetails as $index => $offline)
             <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
-                <td>{{ $offline->cash_receipt_no ?? '-' }}</td>
-                <td>{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
-                <td>{{ $offline->amount !== null ? 'Rs. ' . number_format($offline->amount, 2) : '-' }}</td>
-                <td>{{ $offline->collected_by ?? '-' }}</td>
-                <td>
+                <td style="padding:4px;">{{ $index + 1 }}</td>
+                <td style="padding:4px;">{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
+                <td style="padding:4px;">{{ $offline->reg_no }}</td>
+                <td style="padding:4px;">{{ [1=>'Cash',2=>'Demand Draft',3=>'Bankers Cheque',4=>'e-Challan'][(int) $offline->payment_method] ?? 'Cash' }}</td>
+                <td style="padding:4px;">{{ $offline->cash_receipt_no ?? '-' }}</td>
+                <td style="padding:4px;">{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
+                <td style="padding:4px;">{{ $offline->amount !== null ? number_format($offline->amount, 2) : '-' }}</td>
+                <td style="padding:4px;">{{ $offline->collected_by ?? '-' }}</td>
+                <td style="padding:4px;">
                     @if($offline->receipt_path)
-                        <a href="{{ asset('storage/' . str_replace('public/', '', $offline->receipt_path)) }}"
-                           target="_blank">View Receipt</a>
+                        <a href="{{ asset('storage/' . str_replace('public/', '', $offline->receipt_path)) }}" class="file-link" target="_blank">View Receipt</a>
                     @else
                         -
                     @endif
                 </td>
-                <td>{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
+                <td style="padding:4px;">{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
             </tr>
             @empty
-            <tr><td colspan="8" style="text-align:center;">No offline payment recorded yet</td></tr>
+            <tr><td colspan="10" style="text-align:center;">No offline payment recorded yet</td></tr>
             @endforelse
-        </table>
+        </tbody>
+    </table>
     @endif
     @if($reqestDisposeOf != null)
     <div class="page-break"></div>

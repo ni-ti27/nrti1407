@@ -115,7 +115,7 @@
         <p class="text-muted note-sm mb-2">
             The Goa e-Challan site opens in a new window.
             Not sure how? See the
-            <a href="{{ asset('docs/How_to_pay_RTI_fee_online.pdf') }}" target="_blank">How to pay (PDF)</a> guide.
+             <a href="../How_to_pay_online_RTI_fees.pdf" target="_blank" download>How to pay online</a> guide.
         </p>
         <a id="btnEchallan" class="btn btn-success"
            href="https://echallanpg.goa.gov.in/QuickPayOnlinePayment"

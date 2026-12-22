@@ -338,13 +338,13 @@
                                                     <input type="hidden" id="is_bpl" value="{{ $submitRequest->is_bpl }}">
                                                     <input type="hidden" id="payment_mode" value="{{ $submitRequest->payment_mode }}">
                                                     <br>
+                                                      <br>
                                                 @if ($submitRequest->is_bpl == 0 && $submitRequest->payment_mode == 2)
                                                     <h5 class="text-center">
                                                         @if($appFeeIsEchallan)
                                                             Application Fee: e-Challan (paid by applicant)
                                                         @else
                                                             Offline Application Fee Details
-                                                            <small class="text-muted">(Optional - can be entered at the time of disposal)</small>
                                                         @endif
                                                     </h5>
                                                     @include('OfficerView._offline_fee_fields', [
@@ -1294,32 +1294,44 @@ $(document).ready(function () {
 
     function validateOfflineReceipt(p)
     {
-        if (($('#' + p + 'cash_receipt_no').val() || '').trim() === '') {
-            alert('Please Enter Cash Receipt Number'); return false;
-        }
-        if (($('#' + p + 'cash_receipt_date').val() || '').trim() === '') {
-            alert('Please Select Cash Receipt Date'); return false;
-        }
-        if (($('#' + p + 'collected_by').val() || '').trim() === '') {
-            alert('Please Enter Collected By'); return false;
-        }
-        var input = document.getElementById(p + 'receipt_file');
-        if (!input || input.files.length === 0) {
-            alert('Please Upload Cash Receipt PDF'); return false;
+        var isEch = $('#' + p + 'payment_method').val() === '4';
+        var label = isEch ? 'e-Challan' : 'Receipt';
+        var errors = [], first = null;
+
+        function fail($el, msg) {
+            $el.addClass('is-invalid');
+            errors.push(msg);
+            first = first || $el;
         }
 
-        var input = document.getElementById(p + 'receipt_file');
-        var hasReceipt = input && input.getAttribute('data-has-receipt') === '1';
-        if (!input || (input.files.length === 0 && !hasReceipt)) {
-            alert('Please Upload ' + label + ' PDF'); return false;
+        var $no   = $('#' + p + 'cash_receipt_no');
+        var $date = $('#' + p + 'cash_receipt_date');
+        var $by   = $('#' + p + 'collected_by');
+        var $file = $('#' + p + 'receipt_file');
+        $no.add($date).add($by).add($file).removeClass('is-invalid');
+
+        var no = ($no.val() || '').trim();
+        if (no === '') fail($no, 'Please enter ' + label + ' Number');
+        else if (isEch && !/^\d{12}$/.test(no)) fail($no, 'e-Challan Number must be exactly 12 digits');
+
+        if (!($date.val() || '').trim()) fail($date, 'Please select ' + label + ' Date');
+        if (!($by.val() || '').trim()) fail($by, 'Please enter Collected By');
+
+        var file = $file[0] && $file[0].files[0];
+        if (!file) {
+            if ($file.attr('data-has-receipt') !== '1') fail($file, 'Please upload ' + label + ' PDF');
+        } else if (file.type !== 'application/pdf') {
+            fail($file, 'Please upload a PDF file only');
+        } else if (file.size > 1024 * 1024) {
+            fail($file, 'Maximum 1MB upload allowed');
         }
-        if (input.files.length > 0) {
-            var f = input.files[0];
-            if (f.type != 'application/pdf') { alert('Please Upload PDF File Only.'); return false; }
-            if (f.size > 1 * 1024 * 1024) { alert('Maximum 1MB upload allowed.'); return false; }
+
+        if (errors.length) {
+            alert(errors.join('\n'));
+            first.focus();
+            return false;
         }
         return true;
-
     }
 
     function validateForm(event)

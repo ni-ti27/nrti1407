@@ -189,11 +189,11 @@
                                         <th>Sr. No</th>
                                         <th>Payment For</th>
                                         <th>Registration No.</th>
-                                        <th>Cash Receipt Number</th>
+                                        <th>Mode</th>
+                                        <th>Receipt / e-Challan No.</th>
                                         <th>Receipt Date</th>
                                         <th>Amount (Rs.)</th>
-                                        <th>Collected By</th>
-                                        <th>Cash Receipt</th>
+                                        <th>Receipt</th>
                                         <th>Recorded Date</th>
                                     </tr>
                                     @forelse($offlinePaymentDetails as $index => $offline)
@@ -201,25 +201,23 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $offline->payment_type == 2 ? 'Additional Payment' : 'Application Fee' }}</td>
                                         <td>{{ $offline->reg_no }}</td>
+                                        <td>{{ [1=>'Cash',2=>'Demand Draft',3=>'Bankers Cheque',4=>'e-Challan'][(int) $offline->payment_method] ?? 'Cash' }}</td>
                                         <td>{{ $offline->cash_receipt_no ?? '-' }}</td>
                                         <td>{{ $offline->cash_receipt_date ? \Carbon\Carbon::parse($offline->cash_receipt_date)->format('d-m-Y') : '-' }}</td>
                                         <td>{{ $offline->amount !== null ? '₹ ' . number_format($offline->amount, 2) : '-' }}</td>
-                                        <td>{{ $offline->collected_by ?? '-' }}</td>
                                         <td>
                                             @if($offline->receipt_path)
-                                                <a href="{{ '/storage/' . str_replace('public/', '', $offline->receipt_path) }}"
-                                                target="_blank" rel="noopener noreferrer">View Receipt</a>
+                                                <a href="{{ '/storage/' . str_replace('public/', '', $offline->receipt_path) }}" target="_blank" rel="noopener noreferrer">View Receipt</a>
                                             @endif
                                         </td>
                                         <td>{{ $offline->created_at ? \Carbon\Carbon::parse($offline->created_at)->format('d-m-Y H:i') : '-' }}</td>
                                     </tr>
                                     @empty
-                                    <tr><td colspan="9" class="text-center">No offline payment recorded yet</td></tr>
+                                    <tr><td colspan="11" class="text-center">No offline payment recorded yet</td></tr>
                                     @endforelse
                                 </table>
                             </div>
                         </div>
-                        <br>
                         @endif
                         @if(!$paymentDetails->isEmpty())
                         <div class="card">

@@ -61,7 +61,11 @@
                     <div class="col-md-12 col-12">
                         <div class="notice-ticker">
                             <span class="ticker-text">
-                                As Server technical upgradation is under way.  RTI Application Submission has been enabled with Fee payment of Rs. 10/- in offline mode (via cash against proper receipt or by demand draft or by bankers cheque ) payable to concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee and Cost) Rules, 2006.
+                               As Server technical upgradation is under way. RTI Application Submission has been enabled
+                                with Fee payment of Rs. 10/- in offline mode (via cash against proper receipt or by demand
+                                draft or by bankers cheque payable to concerned department as per Rules 3 of the Goa Right
+                                to Information (Regulation of Fee and Cost) Rules, 2006 or through e-Challen PG portal
+                                https://echallanpg.goa.gov.in/QuickPayOnlinePayment)
                             </span>
                         </div>
                     </div>

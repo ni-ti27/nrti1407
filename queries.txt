@@ -1,0 +1,27 @@
+BEGIN;
+
+-- 1. new columns (existing rows get payment_method = 1 = Cash)
+ALTER TABLE offline_payment_details
+    ADD COLUMN IF NOT EXISTS payment_method smallint NOT NULL DEFAULT 1,   -- 1 Cash, 2 DD, 3 Bankers Cheque, 4 e-Challan
+    ADD COLUMN IF NOT EXISTS verified_at    timestamp,                     -- set when the officer verifies an applicant-reported e-Challan
+    ADD COLUMN IF NOT EXISTS verified_by    integer;                       -- dept_officers_master.id of that officer
+
+-- 2. allowed values (drop first so the script can be re-run)
+ALTER TABLE offline_payment_details DROP CONSTRAINT IF EXISTS chk_offline_payment_method;
+ALTER TABLE offline_payment_details
+    ADD CONSTRAINT chk_offline_payment_method CHECK (payment_method IN (1,2,3,4));
+
+COMMENT ON COLUMN offline_payment_details.payment_method IS '1=Cash,2=Demand Draft,3=Bankers Cheque,4=e-Challan';
+
+-- 3. optional safety net, harmless if the columns are already nullable
+ALTER TABLE offline_payment_details
+    ALTER COLUMN collected_by          DROP NOT NULL,
+    ALTER COLUMN receipt_path          DROP NOT NULL,
+    ALTER COLUMN receipt_name          DROP NOT NULL,
+    ALTER COLUMN original_receipt_name DROP NOT NULL;
+
+-- 4. the same e-Challan number cannot be stored twice (cash / DD / cheque numbers are not restricted)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_offline_echallan_no
+    ON offline_payment_details (cash_receipt_no) WHERE payment_method = 4;
+
+COMMIT;

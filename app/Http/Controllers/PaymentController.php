@@ -34,12 +34,19 @@ class PaymentController extends Controller
     public function initiatePayment(Request $request)
     {
         $requestData = json_decode($request['reg_no_details'],true);
-        if($requestData != null)
-        {
-            $regNo = $requestData['reg_no'];
-            // Additional payment: 'offline' flow shows the pay-at-office notice,
-            // 'online' and 'both' use the gateway as before.
-            if (config('rti.offline_enabled') && !config('rti.online_enabled') && $this->saveOfflinePaymentMode($regNo)) {
+
+        if ($requestData != null) {
+            $regNo = $requestData['reg_no'] ?? null;
+            $addlPayment = $requestData['addl_payment'] ?? null;
+
+            if (
+                $regNo !== null
+                && $addlPayment !== null
+                && (float) $addlPayment != 10
+                && config('rti.offline_enabled')
+                && !config('rti.online_enabled')
+                && $this->saveOfflinePaymentMode($regNo)
+            ) {
                 return view('UsersView.offline-notice', [
                     'type'  => 'additional',
                     'regNo' => $regNo,
@@ -138,7 +145,8 @@ class PaymentController extends Controller
             "ChallanCount" => "1",
             "Demand" => 56,
             // "Head1" => '0070608000100',
-            "Head1" => '0070601180100',
+            // "Head1" => '0070601180100',
+            "Head1" =>'0070608000100',
             "Amount1" => $payableAmount,
             "TotalAmt" => $payableAmount,
             "IPAddress" => '10.162.2.151',

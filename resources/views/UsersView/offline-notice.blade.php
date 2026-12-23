@@ -121,19 +121,23 @@
 
                         @if ($type === 'additional')
                             <p>
-                                Therefore, in accordance with instruction from the General Administration Department (GAD),
-                                the RTI additional fee will be collected by the concerned Department in offline mode <strong>
-                                (via cash against proper receipt or by demand draft or by bankers cheque) payable to
-                                concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
-                                and Cost) Rules, 2006) </strong> during disposal of the RTI application until further notice.
+                                  Therefore, in accordance with instruction from the General Administration Department (GAD),
+                            the RTI additional fee will be collected by the concerned Department in offline mode <strong>
+                            (via cash against proper receipt or by demand draft or by bankers cheque payable to
+                            concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
+                            and Cost) Rules, 2006) or through e-Challen PG portal
+                            (https://echallanpg.goa.gov.in/QuickPayOnlinePayment)</strong> during disposal of the RTI
+                            application until further notice.
                             </p>
                         @else
                             <p>
-                                Therefore, in accordance with instruction from the General Administration Department (GAD),
-                                the RTI application fee of Rs 10/- will be collected by the concerned Department in offline mode <strong>
-                                (via cash against proper receipt or by demand draft or by bankers cheque) payable to
-                                concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
-                                and Cost) Rules, 2006) </strong> during acceptance of the RTI application until further notice.
+                            Therefore, in accordance with instruction from the General Administration Department (GAD),
+                            the RTI application fee of Rs 10/- will be collected by the concerned Department in offline mode <strong>
+                            (via cash against proper receipt or by demand draft or by bankers cheque payable to
+                            concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
+                            and Cost) Rules, 2006) or through e-Challen PG portal
+                            (https://echallanpg.goa.gov.in/QuickPayOnlinePayment)</strong> during acceptance of the RTI
+                            application until further notice.
                             </p>
                         @endif
                     </div>

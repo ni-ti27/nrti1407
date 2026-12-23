@@ -39,8 +39,8 @@
 
                         @if($submissionId->is_bpl == 0)
                             <div class="alert alert-warning">
-                                Next step: pay the RTI application fee of Rs. 10. The application will be
-                                processed only after the Department receives the fee.
+                                Next Step: Pay the RTI Application Fee of Rs. 10. The Application will be
+                                processed only after the Department receives the Fee.
                             </div>
                             <a class="btn btn-success w-100 mb-3"
                                href="{{ route('rti.fee', $submissionId->id) }}">

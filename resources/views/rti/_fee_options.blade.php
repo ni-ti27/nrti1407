@@ -32,6 +32,28 @@
         #feeBox .text-muted { color:#333 !important; }
         #feeBox .invalid-msg { color:#b02a37; font-size:15px; margin-top:4px; }
         .datepicker { font-size:15px; z-index:2000 !important; }
+/* both boxes: same 2px border */
+#feeBox .fee-choice .choice {
+    border: 2px solid #dee2e6;
+    box-shadow: none;
+}
+
+/* Pay at Office looks like a button at first */
+#feeBox #modeOffice + .choice { border-color: #125892; }
+
+/* selected box */
+#feeBox .fee-choice input:checked + .choice {
+    border-color: #125892;
+    background: #f0f6fc;
+    box-shadow: none;
+}
+
+/* e-Challan selected: remove the blue border from Pay at Office */
+#feeBox .fee-choice:has(#modeOnline:checked) #modeOffice + .choice {
+    border-color: #dee2e6;
+}
+
+#feeBox .fee-choice input:focus-visible + .choice { outline: 2px solid #e0a800; }
     </style>
 @endonce
 
@@ -80,17 +102,20 @@
 
     {{-- Choice --}}
     <div class="row g-2 fee-choice">
-        <div class="col-md-6">
+        <div class="col-md-5">
             <input type="radio" class="btn-check" name="payMode" id="modeOffice" value="office" autocomplete="off">
             <label class="choice" for="modeOffice">
-                <strong>Pay at Office</strong><br>
+                <strong>Click - Pay at Office</strong><br>
                 <small>Cash, demand draft or bankers cheque</small>
             </label>
+        </div>
+        <div class="col-md-1 d-flex align-items-center justify-content-center">
+            <strong>OR</strong>
         </div>
         <div class="col-md-6">
             <input type="radio" class="btn-check" name="payMode" id="modeOnline" value="online" autocomplete="off" {{ $startOnline ? 'checked' : '' }}>
             <label class="choice" for="modeOnline">
-                <strong>Create eChallan Online (GAD)</strong><br>
+                <strong>Click - Create and Link eChallan Online</strong><br>
                 <small>Create the e-Challan on the Goa site and pay online</small>
             </label>
         </div>
@@ -99,13 +124,13 @@
     {{-- Panel: office --}}
     <div id="panelOffice" class="fee-panel office d-none">
         <p class="mb-2">
-            Pay <b>Rs 10/-</b> at the concerned Department. Please quote Registration Number
-            <b>{{ $submissionId->reg_no }}</b> when you pay.
+            Please pay <b>Rs 10/-</b> at the concerned Department with reference to the Registration Number
+            <b>{{ $submissionId->reg_no }}</b> .
         </p>
         <p class="mb-0 text-muted note-sm">
-            The fee is collected in offline mode (cash against proper receipt, demand draft or bankers cheque)
-            payable to the concerned department as per Rule 3 of the Goa Right to Information
-            (Regulation of Fee and Cost) Rules, 2006, during acceptance of the RTI application until further notice.
+            In accordance with instruction from the General Administration Department (GAD),the fee is collected in offline mode <strong>(via cash against proper receipt or by demand draft or by bankers cheque) payable to
+            concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
+            and Cost) Rules, 2006)<strong> during acceptance of the RTI application until further notice.
         </p>
     </div>
 
@@ -231,7 +256,7 @@
         var msg = '';
         var no = document.getElementById('echallan_no').value.trim();
         if (!no) { msg = 'Please enter the e-Challan number.'; }
-        else if (!/^\d{12}$/.test(no)) { msg = 'The e-Challan number must be exactly 12 digits.'; }
+        else if (!/^\d{12}$/.test(no)) { msg = 'The e-Challan number must be 12 digits only. Ex. 202600709317'; }
         else if (!/^\d{2}-\d{2}-\d{4}$/.test(document.getElementById('echallan_date').value.trim())) { msg = 'Please select the receipt date (DD-MM-YYYY).'; }
         else if (!f) { msg = 'Please upload the e-Challan receipt (PDF).'; }
         else if (f.type !== 'application/pdf') { msg = 'Please upload a PDF file only.'; }

@@ -127,11 +127,13 @@
             Please pay <b>Rs 10/-</b> at the concerned Department with reference to the Registration Number
             <b>{{ $submissionId->reg_no }}</b> .
         </p>
-        <p class="mb-0 text-muted note-sm">
-            The fee is collected in offline mode (cash against proper receipt, demand draft or bankers cheque)
-            payable to the concerned department as per Rule 3 of the Goa Right to Information
-            (Regulation of Fee and Cost) Rules, 2006, during acceptance of the RTI application until further notice.
+        <p class="mb-2 text-muted note-sm">
+            In accordance with instruction from the General Administration Department (GAD), the fee is collected in offline mode <strong>(via cash against proper receipt or by demand draft or by bankers cheque) payable to
+            concerned department as per Rules 3 of the Goa Right to Information (Regulation of Fee
+            and Cost) Rules, 2006)</strong> during acceptance of the RTI application until further notice.
         </p>
+        <p class="text-muted note-sm">Hence, the application will be processed only upon receipt of application fees by the concerned
+        Department.</p>
     </div>
 
     {{-- Panel: online --}}

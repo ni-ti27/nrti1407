@@ -141,6 +141,7 @@ class AuthNewController extends Controller
         Session::put('role', $user->role);
         Session::put('deptId',$user->dept_id);
         Session::put('roleName',$roleName);
+        Session::put('show_login_notice', true); 
         Session::put('department_name', $departmentDetails1 ? $departmentDetails1->department : null);
         if($departmentDetails2 != null)
             Session::put('subDepartment_name', $departmentDetails2 ? $departmentDetails2->department : null);

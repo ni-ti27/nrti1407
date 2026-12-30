@@ -51,8 +51,7 @@
                     <img class="dbim-header__emblem" src="{{ asset('images/Emblem_of_Goa.png') }}"
                          alt="Emblem of Goa" width="57" height="100">
                     <span>
-                        {{-- CONFIRM the Hindi / Konkani wording with the department --}}
-                        <span class="gov"><span lang="hi">गोवा सरकार</span> | Government of Goa</span>
+                        <span class="gov">Government of Goa</span>
                         <span class="name">RTI Online</span>
                         <span class="tag d-none d-md-block">
                             An Initiative of Department of Information &amp; Publicity, Govt. of Goa

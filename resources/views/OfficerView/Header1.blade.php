@@ -1,227 +1,326 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RTI Nic</title>
+{{-- ============================================================
+     RTI Online - Officer header (DBIM / GIGW 3.0)
+     Order: header (brand, logo, manual, tools, menu)
+            -> Reg No. search + name + Logout -> Important line
+     Styles : public/css/dbim.css
+     ============================================================ --}}
+@php
+    $role = session('role');
+    $cur  = '/' . ltrim(rawurldecode(request()->path()), '/');
 
-  <style>
-    body, html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-    }
+    $on    = fn (string $href) => $cur === $href;
+    $anyOn = fn (array $hrefs) => in_array($cur, $hrefs, true);
 
-    .full-width-bg {
-      width: 100%;
-      /* background-color: #52a9e8; */
-      background: linear-gradient(90deg, rgba(9, 90, 139, 0.5), rgba(103, 183, 229, 0.2), rgba(103, 183, 229, 0.5));
+    $manual = null;
+    if ($role == 1)                   { $manual = [asset('RTIMIS/Nodal_Module_User_Manual.pdf'), 'Nodal User Manual']; }
+    elseif ($role == 2 || $role == 3) { $manual = [asset('RTIMIS/PIO_Module_User_Manual.pdf'),   'PIO/APIO User Manual']; }
+    elseif ($role == 4)               { $manual = [asset('RTIMIS/FA_Dept_User_Manual.pdf'),      'FA User Manual']; }
+    elseif ($role == 5)               { $manual = [asset('RTIMIS/FA_Dept_User_Manual.pdf'),      'Clerk User Manual']; }
+    elseif ($role == 6)               { $manual = [asset('RTIMIS/FA_Dept_User_Manual.pdf'),      'State Information Commissioner Manual']; }
 
-      padding-top: 20px;
-    }
+    $navCompact = $role == 1 ? 'dbim-nav--compact' : '';
+@endphp
 
-    .nav-link {
-      color: aliceblue;
-    }
+@unless($dbimAssetsLoaded ?? false)
+    <link rel="stylesheet" href="{{ asset('Compiled/css/compiled.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dbim.css') }}">
+    <script src="{{ asset('Compiled/js/compiled.bundle.min.js') }}"></script>
+@endunless
 
-    .dropdown {
-      position: relative;
-      display: inline-block;
-    }
+<a class="dbim-skip-link" href="#main-content">Skip to main content</a>
+<a class="dbim-skip-link" href="#navbarNav" id="skipToNav">Skip to navigation</a>
+<div id="dbimStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    .dropdown-content {
-      display: none;
-      position: absolute;
-      background-color: #f9f9f9;
-      min-width: 160px;
-      box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-      z-index: 1;
-    }
+<header class="dbim-header dbim-header--officer" role="banner">
 
-    .dropdown-content a {
-      color: black;
-      padding: 12px 16px;
-      text-decoration: none;
-      display: block;
-    }
+    {{-- ===== Row 1 ===== --}}
+    <div class="dbim-header__top">
+        <div class="container-fluid px-3 px-lg-5">
+            <div class="dbim-oh-row">
 
-    .dropdown-content a:hover {
-      background-color: #f1f1f1;
-    }
-
-    .dropdown:hover .dropdown-content {
-      display: block;
-    }
-  </style>
-</head>
-<body>
-
-<div class="full-width-bg">
-  <div class="container mt-5" style="border:none">
-    <!-- Content inside the container will remain centered -->
-    <div class="row justify-content-center">
-      <nav class="navbar navbar-expand-lg" style="background-color:#52a9e8">
-        <div class="container-fluid">
-          <span class="navbar-brand mb-0 h1" style="color:aliceblue">{{ Auth::user()->name }} </span>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                  aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-            <ul class="navbar-nav">
-              @if( Session::get('role') < 4)
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{new_req}">New Requests</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{in_process}">In Process Requests</a>
-                </li>
-                <li class="nav-item">
-                <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">Closed & Other Requests</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/RTIMIS/dashboard/{closed}">Closed & Other Requests</a>
-                    <a class="nav-link" href="/RTIMIS/dashboard/{transForward}">Transfered and Forwarded Requests</a>
-                  </div>
-                </div>
-              </li>
-              @endif
-
-              @if( Session::get('role') == 5 || Session::get('role') == 6)
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{new_SA}">New Requests SA</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{in_process_SA}">In Process Requests SA</a>
-                </li>
-                <li class="nav-item">
-                <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">Closed & Other Requests SA</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/RTIMIS/dashboard/{closed_SA}">Closed & Other Requests SA</a>
-                  </div>
-                </div>
-              </li>
-              @endif
-
-              @if(Session::get('role') < 4)
-              <li class="nav-item">
-                <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">Application Status</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/RTIMIS/departmentStatusNR">Department wise actions completed</a>
-                    <a class="nav-link" href="/RTIMIS/appStatusNR">Application wise actions completed</a>
-                    <a class="nav-link" href="/RTIMIS/statusNR">Received Applications Status</a>
-                  </div>
-                </div>
-              </li>
-              @endif
-
-              @if( Session::get('role') == 4  || Session::get('role') == 1)
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{new_FA}">New First Appeal</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{in_process_FA}">In Process First Appeal</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="/RTIMIS/dashboard/{closed_FA}">Closed & Other First Appeal</a>
-                </li>
-              @endif
-
-              @if(Session::get('role') == 4 || Session::get('role') == 1)
-              <li class="nav-item">
-                <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">FA Application Status</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/RTIMIS/departmentStatusFA">Department wise FA actions completed</a>
-                    <a class="nav-link" href="/RTIMIS/appStatusFA">Application wise FA actions completed</a>
-                    <a class="nav-link" href="/RTIMIS/statusFA">Received FA Applications Status</a>
-                  </div>
-                </div>
-              </li>
-              @endif
-
-              @if( Session::get('role') == 2 || Session::get('role') == 3)
-              <li class="nav-item">
-
-              <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">View Query</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/getCommentLists">View / Enter PIO Comment</a>
-                    <a class="nav-link" href="/getNotices">View Notices</a>
-                  </div>
+                <div class="dbim-header__brand dbim-oh-brand d-flex align-items-center gap-4">
+                    <img class="dbim-header__emblem" src="{{ asset('images/Emblem_of_Goa.png') }}"
+                         alt="Emblem of Goa" width="57" height="100">
+                    <span>
+                        <span class="gov">Government of Goa</span>
+                        <span class="name">RTI Online</span>
+                        <span class="tag d-none d-md-block">
+                            An Initiative of Department of Information &amp; Publicity, Govt. of Goa
+                        </span>
+                    </span>
                 </div>
 
-              </li>
-              @elseif(Session::get('role') == 4)
-              <a class="nav-link" href="/getCommentLists">View PIO Comments</a>
-              @endif
-
-                        <li class="nav-item">
-                <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">Master & Reports</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/reports">Application Stats</a>
-
-                  </div>
+                <div class="dbim-header__logo dbim-oh-logo">
+                    <a href="https://www.digitalindia.gov.in/" target="_blank" rel="noopener noreferrer"
+                       aria-label="Digital India, opens in a new tab">
+                        {{-- PASTE 1: your existing Digital India <svg> ... </svg> --}}
+                    </a>
                 </div>
-              </li>
-              <li class="nav-item">
-              <div class="dropdown">
-                  <a class="nav-link" href="#" data-toggle="dropdown">Profile Update</a>
-                  <div class="dropdown-content" id="dropdownOptions">
-                    <a class="nav-link" href="/officerDetail">Update Officer Data</a>
-                    <a class="nav-link" href="/RTIMIS/updatePass">Change Login Password</a>
-                    <!-- <a class="nav-link" href="/UpdatePass">Change Officer Password</a> -->
-                  </div>
+
+                @if($manual)
+                    <a class="dbim-oh-manual" href="{{ $manual[0] }}" target="_blank" rel="noopener noreferrer">
+                        {{ $manual[1] }}
+                        <span class="visually-hidden">(PDF, opens in a new tab)</span>
+                    </a>
+                @endif
+
+                <div class="dbim-header__tools dbim-oh-tools" role="group" aria-label="Utility links">
+                    <div class="tool">
+                        <a id="skipFromMenu" href="#main-content" title="Skip to main Content" aria-label="Skip to main Content">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+                                <path d="M57 10H14.5C13.1739 10 11.9021 10.5268 10.9645 11.4645C10.0268 12.4021 9.5 13.6739 9.5 15V25H14.5V15H57V50H14.5V40H9.5V50C9.5 51.3261 10.0268 52.5979 10.9645 53.5355C11.9021 54.4732 13.1739 55 14.5 55H57C58.3261 55 59.5979 54.4732 60.5355 53.5355C61.4732 52.5979 62 51.3261 62 50V15C62 13.6739 61.4732 12.4021 60.5355 11.4645C59.5979 10.5268 58.3261 10 57 10ZM19.5 40V35H2V30H19.5V25L29.5 32.5L19.5 40ZM52 35H34.5V30H52V35ZM52 25H34.5V20H52V25ZM44.5 45H34.5V40H44.5V45Z" fill="#162F6A"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="tool dropdown">
+                        <button type="button" id="langMenuButton" data-bs-toggle="dropdown"
+                                aria-expanded="false" aria-haspopup="true"
+                                aria-label="Translate this page!" title="Translate this page!">
+                            {{-- PASTE 2: your existing language <svg> ... </svg> --}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end notranslate" aria-labelledby="langMenuButton">
+                            @foreach(config('languages.supported') as $code => $name)
+                                <li><a class="dropdown-item" href="#" data-lang="{{ $code }}" lang="{{ $code }}" hreflang="{{ $code }}">{{ $name }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    @include('partials.accessibility')
                 </div>
-              </li>
-            </ul>
-          </div>
-          <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="btn btn-danger">Logout</button>
-          </form>
+
+            </div>
         </div>
-      </nav>
     </div>
-    <div class="row">
-      <div class="col-md-5">
-        <strong>Search Reg No:</strong>
-        <span style="color: blue; font-size: 14px">(Full New Registration Number OR First Appeal Registration Number)</span>
-        <form action="{{ route('getRegNo') }}" method="post" id="fetch_reg_no" name="fetch_reg_no" enctype="multipart/form-data">
-          @csrf
-          <input type="text" class="form-control" name="r_no" id="r_no" placeholder="RSDMBI/NR/0424/00113 OR PWDEPT/FA/0424/00004">
-          <button class="btn btn-primary" type="submit">Search</button>
+
+    {{-- ===== Row 2 : menu ===== --}}
+    <div class="dbim-header__nav dbim-nav--plain">
+        <div class="container-fluid px-3 px-lg-5">
+            <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarNav" aria-controls="navbarNav"
+                        aria-expanded="false" aria-label="Toggle navigation menu">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav flex-lg-wrap {{ $navCompact }}">
+
+                        @if($role < 4)
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{new_req}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{new_req}"
+                                   @if($on('/RTIMIS/dashboard/{new_req}')) aria-current="page" @endif>New Requests</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{in_process}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{in_process}"
+                                   @if($on('/RTIMIS/dashboard/{in_process}')) aria-current="page" @endif>In Process Requests</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ $anyOn(['/RTIMIS/dashboard/{closed}', '/RTIMIS/dashboard/{transForward}']) ? 'active' : '' }}"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Closed &amp; Other Requests</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/RTIMIS/dashboard/{closed}"
+                                           @if($on('/RTIMIS/dashboard/{closed}')) aria-current="page" @endif>Closed &amp; Other Requests</a></li>
+                                    <li><a class="dropdown-item" href="/RTIMIS/dashboard/{transForward}"
+                                           @if($on('/RTIMIS/dashboard/{transForward}')) aria-current="page" @endif>Transfered and Forwarded Requests</a></li>
+                                </ul>
+                            </li>
+                        @endif
+
+                        @if($role == 5 || $role == 6)
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{new_SA}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{new_SA}"
+                                   @if($on('/RTIMIS/dashboard/{new_SA}')) aria-current="page" @endif>New Requests SA</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{in_process_SA}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{in_process_SA}"
+                                   @if($on('/RTIMIS/dashboard/{in_process_SA}')) aria-current="page" @endif>In Process Requests SA</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ $on('/RTIMIS/dashboard/{closed_SA}') ? 'active' : '' }}"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Closed &amp; Other Requests SA</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/RTIMIS/dashboard/{closed_SA}"
+                                           @if($on('/RTIMIS/dashboard/{closed_SA}')) aria-current="page" @endif>Closed &amp; Other Requests SA</a></li>
+                                </ul>
+                            </li>
+                        @endif
+
+                        @if($role < 4)
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ $anyOn(['/RTIMIS/departmentStatusNR', '/RTIMIS/appStatusNR', '/RTIMIS/statusNR']) ? 'active' : '' }}"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Application Status</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/RTIMIS/departmentStatusNR"
+                                           @if($on('/RTIMIS/departmentStatusNR')) aria-current="page" @endif>Department wise actions completed</a></li>
+                                    <li><a class="dropdown-item" href="/RTIMIS/appStatusNR"
+                                           @if($on('/RTIMIS/appStatusNR')) aria-current="page" @endif>Application wise actions completed</a></li>
+                                    <li><a class="dropdown-item" href="/RTIMIS/statusNR"
+                                           @if($on('/RTIMIS/statusNR')) aria-current="page" @endif>Received Applications Status</a></li>
+                                </ul>
+                            </li>
+                        @endif
+
+                        @if($role == 4 || $role == 1)
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{new_FA}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{new_FA}"
+                                   @if($on('/RTIMIS/dashboard/{new_FA}')) aria-current="page" @endif>New First Appeal</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{in_process_FA}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{in_process_FA}"
+                                   @if($on('/RTIMIS/dashboard/{in_process_FA}')) aria-current="page" @endif>In Process First Appeal</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/RTIMIS/dashboard/{closed_FA}') ? 'active' : '' }}" href="/RTIMIS/dashboard/{closed_FA}"
+                                   @if($on('/RTIMIS/dashboard/{closed_FA}')) aria-current="page" @endif>Closed &amp; Other First Appeal</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ $anyOn(['/RTIMIS/departmentStatusFA', '/RTIMIS/appStatusFA', '/RTIMIS/statusFA']) ? 'active' : '' }}"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">FA Application Status</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/RTIMIS/departmentStatusFA"
+                                           @if($on('/RTIMIS/departmentStatusFA')) aria-current="page" @endif>Department wise FA actions completed</a></li>
+                                    <li><a class="dropdown-item" href="/RTIMIS/appStatusFA"
+                                           @if($on('/RTIMIS/appStatusFA')) aria-current="page" @endif>Application wise FA actions completed</a></li>
+                                    <li><a class="dropdown-item" href="/RTIMIS/statusFA"
+                                           @if($on('/RTIMIS/statusFA')) aria-current="page" @endif>Received FA Applications Status</a></li>
+                                </ul>
+                            </li>
+                        @endif
+
+                        @if($role == 2 || $role == 3)
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ $anyOn(['/getCommentLists', '/getNotices']) ? 'active' : '' }}"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">View Query</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/getCommentLists"
+                                           @if($on('/getCommentLists')) aria-current="page" @endif>View / Enter PIO Comment</a></li>
+                                    <li><a class="dropdown-item" href="/getNotices"
+                                           @if($on('/getNotices')) aria-current="page" @endif>View Notices</a></li>
+                                </ul>
+                            </li>
+                        @elseif($role == 4)
+                            <li class="nav-item">
+                                <a class="nav-link {{ $on('/getCommentLists') ? 'active' : '' }}" href="/getCommentLists"
+                                   @if($on('/getCommentLists')) aria-current="page" @endif>View PIO Comments</a>
+                            </li>
+                        @endif
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ $on('/reports') ? 'active' : '' }}"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Master &amp; Reports</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/reports"
+                                       @if($on('/reports')) aria-current="page" @endif>Application Stats</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ $anyOn(['/officerDetail', '/RTIMIS/updatePass']) ? 'active' : '' }}"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Profile Update</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/officerDetail"
+                                       @if($on('/officerDetail')) aria-current="page" @endif>Update Officer Data</a></li>
+                                <li><a class="dropdown-item" href="/RTIMIS/updatePass"
+                                       @if($on('/RTIMIS/updatePass')) aria-current="page" @endif>Change Login Password</a></li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
+
+{{-- ===== Reg No. search + name + Logout ===== --}}
+<div class="dbim-oh-bar">
+    <form class="dbim-oh-find" role="search" aria-label="Search by registration number"
+          method="POST" action="{{ route('getRegNo') }}" id="fetch_reg_no" name="fetch_reg_no"
+          enctype="multipart/form-data">
+        @csrf
+        <label for="r_no">Search Reg No.</label>
+        <div class="dbim-oh-find__group">
+            <input type="text" id="r_no" name="r_no" autocomplete="off"
+                   placeholder="e.g. RSDMBI/NR/0424/00113" aria-describedby="regNoHelp">
+            <button type="submit">Search</button>
+        </div>
+        <span id="regNoHelp" class="visually-hidden">
+            Enter the full New Registration Number or First Appeal Registration Number,
+            for example RSDMBI/NR/0424/00113 or PWDEPT/FA/0424/00004
+        </span>
+    </form>
+
+    <nav class="dbim-header__user dbim-oh-user" aria-label="User account">
+        <span><span class="visually-hidden">Logged in as: </span>{{ Auth::user()->name }}</span>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="btn btn-link p-0">Logout</button>
         </form>
-      </div>
-      <div class="col-md-3 offset-md-1">
-        <strong></strong>
-      </div>
-      <div class="col-md-3">
-        <strong>User Manual: </strong>
-        <br>
-        @if( Session::get('role') == 1)
-          <a style="color: blue" href="../Nodal_Module_User_Manual.pdf" target="_blank" download>Nodal User Manual</a>
-        @elseif( Session::get('role') == 2 || Session::get('role') == 3)
-          <a style="color: blue" href="../PIO_Module_User_Manual.pdf" target="_blank" download>PIO/APIO User Manual</a>
-        @elseif( Session::get('role') == 4)
-          <a style="color: blue" href="../FA_Dept_User_Manual.pdf" target="_blank" download>FA User Manual</a>
-        @elseif( Session::get('role') == 5)
-          <a style="color: blue" href="../FA_Dept_User_Manual.pdf" target="_blank" download>Clerk User Manual</a>
-        @elseif( Session::get('role') == 6)
-          <a style="color: blue" href="../FA_Dept_User_Manual.pdf" target="_blank" download>State Information Commissioner Manual</a>
-        @endif
-      </div>
-    </div>
-    <hr>
-    <div class="row" style="text-align:center">
-      <h6 style="color:red">Nodal / PIO / APIO / First Appellate / Clerk / State Information Commissioner is required to update their Mobile Number and Email Id in "Profile Update" to receive SMS Messages and Notifications.</h6>
-    </div>
-  </div>
+    </nav>
 </div>
 
-</body>
-</html>
+{{-- ===== Important notice ===== --}}
+<div class="dbim-nt" role="note" aria-label="Important notice">
+    <div class="dbim-nt__inner">
+        <span class="dbim-nt__label">
+            <svg class="dbim-nt__icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true" focusable="false">
+                <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+            Important
+        </span>
+        <p class="dbim-nt__text">
+            Nodal / PIO / APIO / First Appellate / Clerk / State Information Commissioner is required to update their
+            Mobile Number and Email Id in "Profile Update" to receive SMS Messages and Notifications.
+        </p>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var root = document.documentElement;
+
+        document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { root.classList.add('dbim-kbd'); } });
+        document.addEventListener('mousedown', function () { root.classList.remove('dbim-kbd'); });
+        document.addEventListener('touchstart', function () { root.classList.remove('dbim-kbd'); }, { passive: true });
+
+        var header = document.querySelector('.dbim-header');
+        function setHeaderHeight() { root.style.setProperty('--dbim-header-h', header.offsetHeight + 'px'); }
+        setHeaderHeight();
+        window.addEventListener('load', setHeaderHeight);
+        window.addEventListener('resize', setHeaderHeight);
+        if ('ResizeObserver' in window) { new ResizeObserver(setHeaderHeight).observe(header); }
+
+        document.getElementById('skipToNav').addEventListener('click', function (e) {
+            e.preventDefault();
+            var first = document.querySelector('#navbarNav .navbar-nav > .nav-item > .nav-link');
+            if (first && first.offsetParent !== null) { first.focus(); }
+            else { document.querySelector('.dbim-header__nav .navbar-toggler').focus(); }
+        });
+
+        var navLinks = Array.prototype.slice.call(
+            document.querySelectorAll('#navbarNav .navbar-nav > .nav-item > .nav-link'));
+        navLinks.forEach(function (link, i) {
+            link.addEventListener('keydown', function (e) {
+                var target = null;
+                if (e.key === 'ArrowRight') { target = navLinks[(i + 1) % navLinks.length]; }
+                else if (e.key === 'ArrowLeft') { target = navLinks[(i - 1 + navLinks.length) % navLinks.length]; }
+                else if (e.key === 'Home') { target = navLinks[0]; }
+                else if (e.key === 'End')  { target = navLinks[navLinks.length - 1]; }
+                if (target) { e.preventDefault(); target.focus(); }
+            });
+        });
+
+        var navToggler = document.querySelector('.dbim-header__nav .navbar-toggler');
+        var navPanel   = document.getElementById('navbarNav');
+        navPanel.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && navPanel.classList.contains('show') && navToggler.offsetParent !== null
+                && !navPanel.querySelector('.dropdown-menu.show')) {
+                navToggler.click();
+                navToggler.focus();
+            }
+        });
+    })();
+</script>

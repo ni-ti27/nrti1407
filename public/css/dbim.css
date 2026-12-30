@@ -9928,3 +9928,520 @@ a.dbim-header__brand:focus-visible {
   outline: 3px solid var(--dbim-focus-ring);
   outline-offset: 3px;
 }
+
+/* ============================================================
+   120. CALM THEME  (DBIM Blue group, GIGW 3.0)
+   PASTE AT THE VERY END of public/css/dbim.css.
+   White page, one navy accent, thin light-blue lines, centred content.
+   Light-theme colours skip html[data-theme="dark"], so high contrast still works.
+   ============================================================ */
+
+/* ---- Centred column shared by header, page and footer ---- */
+:root {
+  --dbim-container: 68rem;
+}
+
+/* ---- Header: no heavy lines ---- */
+.dbim-header::before {
+  display: none;
+}
+html:not([data-theme="dark"]) .dbim-header {
+  border-bottom: 1px solid var(--dbim-azureish-white-bg);
+}
+html:not([data-theme="dark"]) .dbim-header__nav .nav-link.active {
+  border-bottom-width: 3px;
+}
+
+/* ---- Announcement: static, fully readable, no scrolling ---- */
+.dbim-home-notice__inner {
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.dbim-home-notice__viewport {
+  flex: 0 1 auto;
+}
+.dbim-home-notice.is-moving .dbim-home-notice__viewport {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.dbim-home-notice.is-moving .dbim-home-notice__text {
+  display: block;
+  padding-left: 0;
+  white-space: normal;
+  animation: none;
+}
+.dbim-home-notice .dbim-home-notice__btn {
+  display: none;
+}
+html:not([data-theme="dark"]) .dbim-home-notice {
+  background: var(--dbim-inclusive-white);
+  border-bottom: 1px solid var(--dbim-linen);
+}
+
+/* ---- About: white, text left, photo right ---- */
+.dbim-home-hero {
+  padding: 3rem 0;
+}
+.dbim-home-person__photo {
+  width: 190px;
+  height: 190px;
+  border-width: 1px;
+}
+.dbim-home-hero .dbim-home-title {
+  font-size: var(--dbim-fs-h2);
+}
+.dbim-home-title__icon {
+  display: none;
+}
+@media (min-width: 992px) {
+  .dbim-home-hero__grid {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    justify-content: center;
+    gap: 4rem;
+  }
+  .dbim-home-person {
+    order: 2;
+  }
+}
+html:not([data-theme="dark"]) .dbim-home-hero {
+  background: var(--dbim-inclusive-white);
+  border-bottom: 1px solid var(--dbim-linen);
+  color: var(--dbim-deep-earthy-brown);
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-title,
+html:not([data-theme="dark"]) .dbim-home-person__name {
+  color: var(--dbim-key);
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-lead p,
+html:not([data-theme="dark"]) .dbim-home-person__caption {
+  color: var(--dbim-deep-earthy-brown);
+}
+html:not([data-theme="dark"]) .dbim-home-person__photo {
+  border-color: var(--dbim-azureish-white);
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-title::after {
+  background: var(--dbim-columbia-blue);
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-btn {
+  background: var(--dbim-key);
+  border-color: var(--dbim-key);
+  color: #fff;
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-btn:hover {
+  background: var(--dbim-powder-blue);
+  border-color: var(--dbim-powder-blue);
+  color: #fff;
+}
+html:not([data-theme="dark"]) .dbim-home-hero .dbim-home-btn:focus-visible {
+  outline-color: var(--dbim-focus-ring);
+}
+
+/* ---- Section spacing and headings ---- */
+.dbim-home-info,
+.dbim-home-services,
+.dbim-home-how {
+  padding: 2.5rem 0;
+}
+.dbim-home-section .dbim-home-title {
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+.dbim-home-panel__title,
+.dbim-home-section .dbim-home-title {
+  font-size: var(--dbim-fs-h3);
+}
+html:not([data-theme="dark"]) .dbim-home-services {
+  background: var(--dbim-inclusive-white);
+  border-top: 1px solid var(--dbim-linen);
+  border-bottom: 1px solid var(--dbim-linen);
+}
+
+/* ---- Service cards and steps: one thin border, no thick top bars ---- */
+.dbim-home-row {
+  text-align: center;
+  align-items: center;
+}
+.dbim-home-row .dbim-home-btn {
+  justify-content: center;
+}
+.dbim-home-steps {
+  gap: 1rem;
+}
+.dbim-home-steps li {
+  text-align: center;
+}
+.dbim-home-steps li::before {
+  margin-right: auto;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+}
+.dbim-home-steps strong {
+  font-size: var(--dbim-fs-p1);
+}
+html:not([data-theme="dark"]) .dbim-home-row,
+html:not([data-theme="dark"]) .dbim-home-row + .dbim-home-row,
+html:not([data-theme="dark"]) .dbim-home-steps li {
+  border: 1px solid var(--dbim-azureish-white-bg);
+  border-radius: 8px;
+}
+html:not([data-theme="dark"]) .dbim-home-row .dbim-home-btn {
+  background: var(--dbim-inclusive-white);
+  border: 1px solid var(--dbim-key);
+  color: var(--dbim-key);
+}
+html:not([data-theme="dark"]) .dbim-home-row .dbim-home-btn:hover {
+  background: var(--dbim-azureish-white-bg);
+}
+html:not([data-theme="dark"]) .dbim-home-steps li::before {
+  background: var(--dbim-azureish-white-bg);
+  color: var(--dbim-key);
+}
+html:not([data-theme="dark"]) .dbim-home-chips li,
+html:not([data-theme="dark"]) .dbim-home-panel .dbim-home-chips li {
+  background: var(--dbim-inclusive-white);
+}
+
+/* ---- Footer: stays in the key colour, without the bright line ---- */
+html:not([data-theme="dark"]) .footerbox {
+  border-top: 0;
+}
+.footerbox {
+  padding-top: 2.5rem;
+}
+/* ============================================================
+   121. ALTERNATING BACKGROUNDS + HEADER OVERLAP FIX
+   PASTE AT THE VERY END of public/css/dbim.css (after section 120).
+
+   Page rhythm (light theme):
+     Notice      #D2DFFF  Blue group, lightest
+     About       #EBEAEA  Linen
+     Payment     #FFFFFF  Inclusive white
+     Services    #EBEAEA
+     How it works #FFFFFF
+     Footer      #162F6A  (unchanged)
+   Functional colour: Mustard Yellow #FFC107 on the "Important" badge only.
+   High-contrast (dark) theme colours are not changed.
+
+   Contrast:
+     #162F6A on #EBEAEA 10.7:1 | #150202 on #EBEAEA 17.2:1
+     #150202 on #D2DFFF 15.4:1 | #150202 on #FFC107 12.6:1
+   ============================================================ */
+
+/* ---- 1. Header: Digital India logo no longer covers the search box ----
+   Cause: section 103 moves the logo column 4rem left on screens >= 1400px. */
+@media (min-width: 992px) {
+  .dbim-header:not(.dbim-header--officer)
+    .dbim-header__top
+    .row
+    > :nth-child(3) {
+    transform: none;
+  }
+}
+/* Tablets: tighter tool spacing so the icons stay inside their column */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .dbim-header:not(.dbim-header--officer) .dbim-header__tools .tool {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}
+
+/* ---- 2. Announcement strip ---- */
+html:not([data-theme="dark"]) .dbim-home-notice {
+  background: var(--dbim-azureish-white-bg);
+  border-bottom: 1px solid var(--dbim-azureish-white);
+}
+html:not([data-theme="dark"]) .dbim-home-notice__label {
+  padding: 0.125rem 0.625rem;
+  background: var(--dbim-warning);
+  border-radius: 4px;
+  color: var(--dbim-deep-earthy-brown);
+  font-size: var(--dbim-fs-p2);
+}
+
+/* ---- 3. Alternating section backgrounds ---- */
+html:not([data-theme="dark"]) .dbim-home-hero,
+html:not([data-theme="dark"]) .dbim-home-services {
+  background: var(--dbim-linen);
+  border-top: 0;
+  border-bottom: 0;
+}
+html:not([data-theme="dark"]) .dbim-home-info,
+html:not([data-theme="dark"]) .dbim-home-how {
+  background: var(--dbim-inclusive-white);
+}
+
+/* ---- 4. Cards and chips: white, thin light-blue outline ---- */
+html:not([data-theme="dark"]) .dbim-home-row,
+html:not([data-theme="dark"]) .dbim-home-row + .dbim-home-row,
+html:not([data-theme="dark"]) .dbim-home-steps li {
+  background: var(--dbim-inclusive-white);
+  border: 1px solid var(--dbim-azureish-white);
+}
+
+/* ---- 5. Online Services + How it works: heading on the left, with icon ----
+   The icons are already in home.blade.php; section 120 had hidden them. */
+.dbim-home-section .dbim-home-title {
+  justify-content: flex-start;
+}
+.dbim-home-section .dbim-home-title__icon {
+  display: block;
+}
+
+/* ---- 6. Taller header with a larger Goa emblem (public header) ----
+   To resize, change width and flex-basis together, then height. */
+.dbim-header:not(.dbim-header--officer) .dbim-header__top {
+  padding: 18px 0;
+}
+.dbim-header:not(.dbim-header--officer) .dbim-header__brand img {
+  width: 80px;
+  height: 112px;
+  flex: 0 0 80px;
+}
+@media (max-width: 1199.98px) {
+  .dbim-header:not(.dbim-header--officer) .dbim-header__brand img {
+    width: 64px;
+    height: 90px;
+    flex-basis: 64px;
+  }
+}
+@media (max-width: 575.98px) {
+  .dbim-header:not(.dbim-header--officer) .dbim-header__top {
+    padding: 10px 0;
+  }
+  .dbim-header:not(.dbim-header--officer) .dbim-header__brand img {
+    width: 52px;
+    height: 74px;
+    flex-basis: 52px;
+  }
+}
+
+/* ---- 7. Officer header: row 1 on one line (992px and up) ----
+   Cause: brand 26rem + search 35rem + logo + manual + icons is wider than
+   the 68rem header column, so the manual and icons wrapped to a second row. */
+
+/* Header edges line up with the 72rem page card */
+.dbim-header.dbim-header--officer .container-fluid {
+  padding-right: max(1.5rem, calc((100% - 72rem) / 2)) !important;
+  padding-left: max(1.5rem, calc((100% - 72rem) / 2)) !important;
+}
+.dbim-header.dbim-header--officer .dbim-header__top {
+  padding: 16px 0;
+}
+.dbim-header.dbim-header--officer .dbim-header__brand img {
+  width: 72px;
+  height: 100px;
+  flex: 0 0 72px;
+}
+
+@media (min-width: 992px) {
+  .dbim-header.dbim-header--officer .dbim-oh-row {
+    flex-wrap: wrap; /* the Reg No. search takes its own line */
+    gap: 0.5rem 1rem;
+  }
+  .dbim-header.dbim-header--officer .dbim-oh-brand {
+    flex: 0 0 21rem;
+    gap: 1rem !important; /* beats Bootstrap's gap-4 */
+  }
+  .dbim-header.dbim-header--officer .dbim-oh-logo {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  /* long manual names wrap onto two lines instead of pushing the icons down */
+  .dbim-header.dbim-header--officer .dbim-oh-manual {
+    flex: 0 0 auto;
+    max-width: 12rem;
+    margin-left: 0;
+    padding-right: 1rem;
+    white-space: normal;
+  }
+  .dbim-header.dbim-header--officer .dbim-header__tools .tool {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}
+
+/* Smaller laptops: smaller emblem and brand; the menu may wrap */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .dbim-header.dbim-header--officer .dbim-header__brand img {
+    width: 52px;
+    height: 74px;
+    flex-basis: 52px;
+  }
+  .dbim-header.dbim-header--officer .dbim-oh-brand {
+    flex-basis: 17rem;
+  }
+  .dbim-header.dbim-header--officer .dbim-oh-manual {
+    max-width: 8rem;
+  }
+  .dbim-header.dbim-header--officer .dbim-header__nav .navbar-nav {
+    flex-wrap: wrap !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dbim-header.dbim-header--officer .dbim-header__brand img {
+    width: 52px;
+    height: 74px;
+    flex-basis: 52px;
+  }
+}
+
+/* Logout in the same navy as the officer's name */
+.dbim-header.dbim-header--officer .dbim-header__user .btn-link {
+  color: var(--dbim-key);
+  font-size: var(--dbim-fs-p2);
+  font-weight: 600;
+}
+
+/* ---- 8. Officer header: Reg No. search below the logo ----
+   A small labelled field, so it does not look like a site search.
+   Uses new class names, so no other header search is affected.
+   Contrast: #162F6A on #FFFFFF 12.7:1 | border #8E8E8E 3.3:1 */
+.dbim-oh-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 0 0 100%;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+}
+.dbim-oh-find label {
+  margin: 0;
+  color: var(--dbim-key);
+  font-size: var(--dbim-fs-p2);
+  font-weight: 600;
+}
+.dbim-oh-find__group {
+  display: flex;
+  flex: 0 1 30rem;
+  min-width: min(100%, 16rem);
+}
+.dbim-oh-find input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--dbim-grey-02);
+  border-radius: 4px 0 0 4px;
+  background: var(--dbim-inclusive-white);
+  color: var(--dbim-deep-earthy-brown);
+  font-size: var(--dbim-fs-p2);
+}
+.dbim-oh-find input::placeholder {
+  color: var(--dbim-text-muted);
+}
+.dbim-oh-find button {
+  height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--dbim-key);
+  border-radius: 0 4px 4px 0;
+  background: var(--dbim-inclusive-white);
+  color: var(--dbim-key);
+  font-size: var(--dbim-fs-p2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.dbim-oh-find button:hover {
+  background: var(--dbim-azureish-white-bg);
+}
+.dbim-oh-find input:focus-visible,
+.dbim-oh-find button:focus-visible {
+  position: relative;
+  outline: 2px solid var(--dbim-focus-ring);
+  outline-offset: 1px;
+}
+[data-theme="dark"] .dbim-oh-find button:hover {
+  background: var(--dbim-linen);
+}
+
+/* ---- 9. Officer "Important" line: same look as the home page notice ----
+   .dbim-nt is used only by the officer header.
+   Contrast: #150202 on #FFC107 12.6:1 | #150202 on #D2DFFF 15.4:1 */
+.dbim-nt__inner {
+  align-items: flex-start;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem max(1.5rem, calc((100% - 72rem) / 2));
+}
+.dbim-nt__label {
+  gap: 0.625rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.dbim-nt__icon {
+  order: 1; /* speaker icon after the word, as on the home page */
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+html:not([data-theme="dark"]) .dbim-nt {
+  border-bottom: 1px solid var(--dbim-azureish-white);
+}
+html:not([data-theme="dark"]) .dbim-nt__label {
+  padding: 0.125rem 0.625rem;
+  background: var(--dbim-warning);
+  border-radius: 4px;
+  color: var(--dbim-deep-earthy-brown);
+}
+
+/* ---- 10. Officer "Important": badge on the left, message beside it ---- */
+@media (min-width: 576px) {
+  .dbim-nt__inner {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .dbim-nt__label {
+    flex: 0 0 auto;
+  }
+  .dbim-nt__text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* ---- 11. Officer bar: Reg No. search (left), name + Logout (right) ----
+   One row below the menu and above the Important line.
+   Needs officer-user-row.blade.php.
+   Contrast: #162F6A on #FFFFFF 12.7:1 */
+.dbim-oh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.625rem max(1.5rem, calc((100% - 72rem) / 2));
+  background: var(--dbim-inclusive-white);
+}
+.dbim-oh-bar .dbim-oh-find {
+  flex: 1 1 20rem;
+  max-width: 38rem;
+}
+.dbim-header__user.dbim-oh-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+}
+.dbim-oh-user form {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--dbim-grey-02);
+}
+.dbim-oh-user .btn-link {
+  color: var(--dbim-key);
+  font-size: var(--dbim-fs-p2);
+  font-weight: 600;
+  text-decoration: none;
+}
+[data-theme="dark"] .dbim-oh-user form {
+  border-left-color: var(--dbim-key);
+}
+@media print {
+  .dbim-oh-bar {
+    display: none;
+  }
+}

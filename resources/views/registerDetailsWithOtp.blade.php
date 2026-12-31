@@ -8,7 +8,7 @@
      ============================================================ --}}
 @extends('layouts.app')
 
-@section('title', 'Login | RTI Online, Department of Information & Publicity')
+@section('title', 'Login | RTI Online, General Administration Department (GAD)')
 
 @section('content')
 @php

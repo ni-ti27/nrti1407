@@ -39,7 +39,7 @@
                         <h2 class="dbim-pl-heading">Disclaimer</h2>
                         <p class="dbim-pl-text">
                             This Website is designed &amp; developed by National Informatics Centre, Goa and maintained
-                            by Department of Information and Publicity, Government of Goa.
+                            by General Administration Department (GAD), Government of Goa.
                         </p>
                         <p class="dbim-pl-text">
                             The contents of this website are for information purposes only, enabling public to have a

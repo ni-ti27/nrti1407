@@ -18,9 +18,9 @@
                 <h1 id="aboutHeading" class="dbim-sd-heading">About Us</h1>
 
                 <section class="dbim-ab-section" aria-labelledby="about-dept">
-                    <h2 id="about-dept" class="dbim-ab-heading">Department of Information and Publicity</h2>
+                    <h2 id="about-dept" class="dbim-ab-heading">General Administration Department (GAD)</h2>
                     <p class="dbim-ab-text">
-                        The Department of Information and Publicity, Government of Goa, is a nodal agency for
+                        The General Administration Department (GAD), Government of Goa, is a nodal agency for
                         dissemination of information on policies and programmes of the government through print,
                         electronic and traditional media. The Department plays a pivotal role in the promotion of
                         schemes and policies that lead to a greater and better understanding between the Government
@@ -87,7 +87,7 @@
                             has been shared for user assistance.
                         </p>
                         <p class="dbim-ab-support__text dbim-ab-support__text--last">
-                            <strong>Department of Information and Publicity, Panaji, Goa</strong>
+                            <strong>General Administration Department (GAD), Secretariat, Porvorim, Goa</strong>
                         </p>
                     </div>
                 </section>

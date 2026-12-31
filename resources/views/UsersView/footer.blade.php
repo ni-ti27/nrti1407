@@ -85,8 +85,8 @@
                 {{-- ===== Ownership / copyright ===== --}}
                 <div class="col-12">
                     <p class="footer-below-text mb-0">
-                        Contents of the site provided by Department of Information &amp; Publicity, Government of Goa.
-                        Copyright &copy; 2024&ndash;{{ date('Y') }}. All rights reserved. Designed, Developed and Hosted by National Informatics Centre, Goa on the instructions of DIP.
+                        Contents of the site provided by General Administration Department, Government of Goa.
+                        Copyright &copy; 2024&ndash;{{ date('Y') }}. All rights reserved. Designed, Developed and Hosted by National Informatics Centre, Goa on the instructions of GAD.
                     </p>
                 </div>
             </div>

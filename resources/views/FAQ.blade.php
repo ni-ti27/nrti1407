@@ -21,7 +21,7 @@
 
                 <h1 id="faqHeading" class="dbim-sd-heading">RTI Online Frequently Asked Questions</h1>
 
-                <h2 class="dbim-fq-dept">Department of Information and Publicity</h2>
+                <h2 class="dbim-fq-dept">General Administration Department (GAD)</h2>
 
                 {{-- Jump links: quick keyboard access to each question --}}
                 <nav aria-labelledby="faqIndexHeading" class="dbim-fq-index">

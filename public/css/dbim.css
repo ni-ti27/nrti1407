@@ -10445,3 +10445,61 @@ html:not([data-theme="dark"]) .dbim-nt__label {
     display: none;
   }
 }
+/* Officer header: search on the left, name + Logout on the right */
+.dbim-header.dbim-header--officer .dbim-oh-row > .dbim-oh-bar {
+  flex: 0 0 100%; /* take a full row */
+  padding: 0.25rem 0 0; /* line up with the emblem */
+}
+
+/* Logout text ends at the right edge */
+.dbim-header.dbim-header--officer .dbim-oh-user .btn-link {
+  padding-right: 0;
+}
+/* ============================================================
+   ONE CONTENT WIDTH: header, notice, page, footer
+   Must stay last in dbim.css.
+   ============================================================ */
+:root {
+  --dbim-container: 72rem;
+  --dbim-gutter: max(1.5rem, calc((100% - var(--dbim-container)) / 2));
+}
+
+.dbim-header .container,
+.dbim-header .container-fluid,
+.dbim-header.dbim-header--officer .container-fluid,
+.footerbox .container,
+.footerbox .container-fluid,
+.dbim-sd .dbim-sd-wrap,
+.dbim-sd .dbim-pb-wrap,
+.dbim-home-wrap,
+.dbim-home-notice__inner,
+.dbim-oh-bar,
+.dbim-nt__inner {
+  max-width: none;
+  padding-right: var(--dbim-gutter) !important;
+  padding-left: var(--dbim-gutter) !important;
+}
+
+/* nested containers must not add the space twice */
+.dbim-header [class*="container"] [class*="container"],
+.footerbox [class*="container"] [class*="container"],
+.dbim-header .dbim-oh-row > .dbim-oh-bar {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* forms built with Bootstrap .container + row/col */
+main .container,
+.main-content .container {
+  max-width: calc(var(--dbim-container) + 1.5rem);
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+}
+@media (max-width: 1199.98px) {
+  main .container,
+  .main-content .container {
+    max-width: 100%;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+}

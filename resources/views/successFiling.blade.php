@@ -7,7 +7,7 @@
      ============================================================ --}}
 @extends('layouts.app')
 
-@section('title', 'RTI Request Filed Successfully | RTI Online, Department of Information & Publicity')
+@section('title', 'RTI Request Filed Successfully | RTI Online, General Administration Department (GAD)')
 
 @section('content')
 

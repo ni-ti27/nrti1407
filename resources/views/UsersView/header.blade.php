@@ -54,7 +54,7 @@
                         <span class="gov">Government of Goa</span>
                         <span class="name">RTI Online</span>
                         <span class="tag d-none d-md-block">
-                            An Initiative of Department of Information &amp; Publicity, Govt. of Goa
+                            An Initiative of General Administration Department (GAD), Govt. of Goa
                         </span>
                     </span>
                 </a>

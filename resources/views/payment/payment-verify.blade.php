@@ -10,7 +10,7 @@
      ============================================================ --}}
 @extends('layouts.app')
 
-@section('title', 'Treasury Payment | RTI Online, Department of Information & Publicity')
+@section('title', 'Treasury Payment | RTI Online, General Administration Department (GAD)')
 
 @section('content')
 @php

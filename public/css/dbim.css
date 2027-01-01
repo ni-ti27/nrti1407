@@ -10503,3 +10503,40 @@ main .container,
     padding-left: 1.5rem;
   }
 }
+/* ============================================================
+   LARGE SCREENS: bigger text and wider content
+   ============================================================ */
+@media (min-width: 1800px) {
+  html {
+    font-size: 112.5%;
+  } /* 18px */
+  :root {
+    --dbim-container: 80rem;
+    --dbim-card-w: 80rem;
+  }
+
+  /* emblem and logo are set in px, so scale them too */
+  .dbim-header:not(.dbim-header--officer) .dbim-header__brand img {
+    width: 5rem;
+    height: 7rem;
+    flex-basis: 5rem;
+  }
+  .dbim-header.dbim-header--officer .dbim-header__brand img {
+    width: 4.5rem;
+    height: 6.25rem;
+    flex-basis: 4.5rem;
+  }
+  .dbim-header__logo-svg {
+    width: 7rem;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 137.5%;
+  } /* 22px */
+}
+@media (min-width: 3400px) {
+  html {
+    font-size: 200%;
+  } /* 32px, 4K at 100% scaling */
+}
